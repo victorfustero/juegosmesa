@@ -1014,3 +1014,105 @@ body.con-hoja { overflow: hidden; }
   box-shadow: var(--sombra);
 }
 .boton-dudas:active { transform: scale(0.95); }
+
+/* ---------------------------------------------------------- El Farsante */
+
+.tema-secreto { text-align: center; padding: 18px 16px; }
+.tema-secreto .etiqueta { margin-bottom: 8px; }
+.tema-secreto h1 { font-size: 1.35rem; font-weight: 750; line-height: 1.25; }
+
+.palabra-secreta {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 11px;
+  background: rgba(95, 211, 160, 0.1);
+  border: 1px solid rgba(95, 211, 160, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.palabra-secreta strong { font-size: 1.7rem; font-weight: 800; color: var(--exito); }
+
+.soy-farsante {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 11px;
+  background: rgba(244, 121, 127, 0.12);
+  border: 1px solid rgba(244, 121, 127, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.soy-farsante strong { font-size: 1.3rem; font-weight: 800; color: var(--fallo); }
+.soy-farsante span { color: var(--texto-suave); font-size: 0.88rem; line-height: 1.4; }
+
+.punto-color {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.tira-turnos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.turno-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--fondo-alto);
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+.turno-chip.toca {
+  border-color: var(--acento);
+  background: rgba(255, 201, 77, 0.12);
+  color: var(--texto);
+  font-weight: 650;
+}
+.tira-turnos .flecha { color: var(--borde); }
+
+.votos { display: flex; flex-direction: column; gap: 8px; }
+.voto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--borde);
+  background: var(--fondo-alto);
+  color: inherit;
+  font-family: inherit;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+.voto.elegido { border-color: var(--acento); background: rgba(255, 201, 77, 0.12); }
+
+.careo { display: flex; gap: 10px; }
+.careo-lado {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 11px;
+  background: var(--fondo-alto);
+  border: 1px solid var(--borde);
+}
+.careo-lado strong { font-size: 1.15rem; overflow-wrap: anywhere; }
+
+.banner-farsante {
+  color: var(--fallo);
+  background: rgba(244, 121, 127, 0.12);
+  border-color: rgba(244, 121, 127, 0.4);
+}
+.banner-artistas {
+  color: var(--exito);
+  background: rgba(95, 211, 160, 0.1);
+  border-color: rgba(95, 211, 160, 0.4);
+}

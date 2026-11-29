@@ -1,0 +1,117 @@
+{
+  "credito": "Categorias y palabras escritas para esta plataforma, no son las de ninguna edicion del juego.",
+  "temas": [
+    {
+      "categoria": "Un animal",
+      "palabras": ["elefante", "pulpo", "jirafa", "erizo", "canguro", "pingüino", "camello", "murciélago", "caracol", "tiburón", "ardilla", "flamenco"]
+    },
+    {
+      "categoria": "Algo que vuela",
+      "palabras": ["helicóptero", "cometa", "globo aerostático", "mosca", "dron", "águila", "avión de papel", "bruja en escoba", "libélula", "paracaidista"]
+    },
+    {
+      "categoria": "Algo que hay en la cocina",
+      "palabras": ["sartén", "batidora", "tostadora", "cafetera", "abrelatas", "microondas", "rodillo", "colador", "cuchillo jamonero", "trapo"]
+    },
+    {
+      "categoria": "Algo que se come",
+      "palabras": ["paella", "churros", "sandía", "croqueta", "pulpo a la gallega", "tortilla de patatas", "helado de cucurucho", "pizza", "bocadillo de calamares", "flan", "gazpacho", "palomitas"]
+    },
+    {
+      "categoria": "Un deporte",
+      "palabras": ["esgrima", "waterpolo", "salto de pértiga", "boxeo", "ciclismo", "surf", "halterofilia", "patinaje artístico", "pádel", "escalada", "petanca", "remo"]
+    },
+    {
+      "categoria": "Un medio de transporte",
+      "palabras": ["submarino", "tranvía", "patinete", "teleférico", "camión de bomberos", "góndola", "quitanieves", "monopatín", "trineo", "ambulancia"]
+    },
+    {
+      "categoria": "Algo de la casa",
+      "palabras": ["lavadora", "percha", "aspiradora", "felpudo", "cortina de ducha", "mecedora", "lámpara de pie", "radiador", "cerradura", "persiana"]
+    },
+    {
+      "categoria": "Un monstruo",
+      "palabras": ["zombi", "momia", "hombre lobo", "yeti", "cíclope", "kraken", "vampiro", "fantasma", "dragón", "troll", "gárgola"]
+    },
+    {
+      "categoria": "Un oficio",
+      "palabras": ["soldador", "pescadero", "domador", "cartero", "albañil", "socorrista", "dentista", "jardinero", "árbitro", "pastor", "barrendero"]
+    },
+    {
+      "categoria": "Algo que hay en la playa",
+      "palabras": ["sombrilla", "castillo de arena", "medusa", "chiringuito", "tabla de surf", "hamaca", "patinete acuático", "cubo y pala", "gaviota", "socorrista"]
+    },
+    {
+      "categoria": "Un instrumento musical",
+      "palabras": ["acordeón", "arpa", "gaita", "trombón", "pandereta", "contrabajo", "maracas", "banjo", "xilófono", "castañuelas"]
+    },
+    {
+      "categoria": "Algo que da miedo",
+      "palabras": ["araña", "cementerio", "casa encantada", "tormenta", "payaso", "serpiente", "oscuridad", "ascensor parado", "dentista", "acantilado"]
+    },
+    {
+      "categoria": "Una herramienta",
+      "palabras": ["taladro", "sierra", "destornillador", "llave inglesa", "martillo", "nivel", "lima", "alicates", "carretilla", "soplete"]
+    },
+    {
+      "categoria": "Algo del colegio",
+      "palabras": ["pizarra", "compás", "sacapuntas", "mochila", "recreo", "autobús escolar", "examen", "tiza", "pupitre", "estuche"]
+    },
+    {
+      "categoria": "Algo que hay en el cielo",
+      "palabras": ["arcoíris", "eclipse", "estrella fugaz", "satélite", "relámpago", "luna llena", "nube de tormenta", "cometa", "aurora boreal", "ovni"]
+    },
+    {
+      "categoria": "Un edificio o sitio",
+      "palabras": ["faro", "castillo", "iglesia", "rascacielos", "molino", "puente colgante", "estadio", "gasolinera", "pirámide", "acueducto", "noria"]
+    },
+    {
+      "categoria": "Algo rojo",
+      "palabras": ["tomate", "buzón", "extintor", "coche de bomberos", "amapola", "semáforo", "sangre", "capa de torero", "fresa", "corazón"]
+    },
+    {
+      "categoria": "Algo de vestir",
+      "palabras": ["bufanda", "chanclas", "corbata", "mono de trabajo", "sombrero de copa", "biquini", "botas de agua", "guantes de boxeo", "delantal", "casco"]
+    },
+    {
+      "categoria": "Algo de la Navidad",
+      "palabras": ["turrón", "belén", "muérdago", "trineo", "espumillón", "uvas de Nochevieja", "cabalgata", "árbol de Navidad", "villancico", "carbón"]
+    },
+    {
+      "categoria": "Un personaje de cuento",
+      "palabras": ["Caperucita", "ogro", "hada madrina", "príncipe sapo", "pirata", "genio de la lámpara", "sirena", "lobo feroz", "gigante", "bruja"]
+    },
+    {
+      "categoria": "Algo del cuerpo",
+      "palabras": ["codo", "ceja", "lengua", "esqueleto", "huella dactilar", "muela", "corazón", "pestañas", "rodilla", "barba"]
+    },
+    {
+      "categoria": "Algo que hace ruido",
+      "palabras": ["despertador", "sirena de policía", "motosierra", "claxon", "campana", "trueno", "globo al explotar", "obra en la calle", "silbato", "batería"]
+    },
+    {
+      "categoria": "Una planta o un árbol",
+      "palabras": ["cactus", "girasol", "palmera", "seta", "bonsái", "trébol", "sauce llorón", "rosa", "olivo", "planta carnívora"]
+    },
+    {
+      "categoria": "Algo del baño",
+      "palabras": ["bañera", "cepillo de dientes", "ducha", "espejo", "báscula", "secador", "papel higiénico", "patito de goma", "grifo", "toalla"]
+    },
+    {
+      "categoria": "Un invento",
+      "palabras": ["rueda", "bombilla", "teléfono", "imprenta", "paraguas", "cremallera", "cohete", "máquina de escribir", "cámara de fotos", "brújula"]
+    },
+    {
+      "categoria": "Algo de una fiesta",
+      "palabras": ["tarta con velas", "confeti", "piñata", "bola de discoteca", "disfraz", "fuegos artificiales", "matasuegras", "guirnalda", "karaoke", "serpentina"]
+    },
+    {
+      "categoria": "Algo del campo",
+      "palabras": ["tractor", "espantapájaros", "pozo", "granero", "valla de madera", "gallinero", "pajar", "colmena", "cencerro", "huerto"]
+    },
+    {
+      "categoria": "Algo que se rompe fácil",
+      "palabras": ["huevo", "copa de cristal", "jarrón", "gafas", "pompa de jabón", "pantalla de móvil", "lápiz", "bombilla", "galleta", "hielo"]
+    }
+  ]
+}

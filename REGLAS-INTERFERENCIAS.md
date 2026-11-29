@@ -7,8 +7,9 @@ hasta quedar irreconocible.
 
 ## Cómo se juega
 
-1. **Todos escriben una frase.** Cada jugador abre su propia cadena con lo que
-   se le ocurra: *«Un gato con sombrero de copa»*.
+1. **Cada cadena arranca con una frase.** Por defecto la **reparte el juego**,
+   de las suyas: *«Un pingüino atracando un banco»*, *«Una tostadora que escupe
+   fuego»*. El anfitrión puede cambiarlo para que la escriba cada uno.
 2. **Todos dibujan.** A cada uno le llega la frase de otro y tiene que
    dibujarla. No puede escribir nada.
 3. **Todos adivinan.** A cada uno le llega un dibujo y escribe qué cree que es.
@@ -27,14 +28,19 @@ ahí salen dos propiedades que se cumplen siempre:
 - Nadie trabaja dos veces en la misma cadena.
 - Nadie recibe su propia frase ni su propio dibujo.
 
-Con 3 jugadores, por ejemplo: la cadena de Ana la escribe Ana, la dibuja Bea y
-la adivina Caro.
+Con 3 jugadores, por ejemplo: la primera cadena la dibuja Bea y la adivina
+Caro. Si las frases las escribís vosotros, la cadena de Ana la empieza Ana.
 
 ## Decisiones propias
 
 El juego de mesa deja cosas al aire que aquí hay que concretar. Todo esto es
 **[casa]**:
 
+- **[casa] Las frases repartidas son nuestras**, 226, en la línea de las de
+  Gartic Phone: una acción rara, un objeto fuera de sitio, algo que se pueda
+  dibujar pero cueste contar. Ninguna está copiada de ningún sitio. Con las
+  frases repartidas el primer eslabón ya viene hecho, así que cada uno dibuja
+  o adivina un paso menos.
 - **Los pasos son tantos como jugadores.** Con 4 jugadores, 4 pasos. No se
   configura: así cada cadena pasa por todo el mundo exactamente una vez.
 - **El tiempo**: el anfitrión elige 60, 90, 120 o 180 segundos para dibujar.

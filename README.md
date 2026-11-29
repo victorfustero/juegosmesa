@@ -13,6 +13,7 @@ Juegos disponibles:
 - **Mente Vacuna** — [reglas](REGLAS-MENTEVACUNA.md)
 - **Interferencias** — [reglas](REGLAS-INTERFERENCIAS.md)
 - **Unánimo** — [reglas](REGLAS-UNANIMO.md)
+- **El Farsante** — [reglas](REGLAS-FARSANTE.md)
 
 ## Arrancar
 
@@ -54,6 +55,7 @@ server/
   salas.js              salas, jugadores, anfitrión, reconexión, temporizadores
   lib/
     texto.js            normalización y comprobación de letras
+    trazos.js           recorte de los dibujos que llegan del móvil
     diccionario.js      carga y consulta del diccionario
     ids.js              códigos de sala e identificadores
   games/
@@ -62,6 +64,7 @@ server/
     mentevacuna/        Mente Vacuna (reglas + banco de preguntas)
     interferencias/     Interferencias
     unanimo/            Unánimo (reglas + lista de temas)
+    farsante/           El Farsante (reglas + categorias y palabras)
   data/palabras.txt     diccionario (no versionado)
 public/
   index.html            las tres pantallas: inicio, lobby y juego
@@ -74,6 +77,7 @@ public/
   js/juegos/mentevacuna.js      pantallas de Mente Vacuna
   js/juegos/interferencias.js   pantallas de Interferencias
   js/juegos/unanimo.js          pantallas de Unánimo
+  js/juegos/farsante.js         pantallas de El Farsante
 REGLAS-*.md             las reglas de cada juego, en markdown
 scripts/
   descargar-diccionario.mjs

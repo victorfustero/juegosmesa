@@ -10,22 +10,39 @@
 // jugador que ocupa la posicion i se encarga de la cadena (i - k). Asi nadie
 // espera a nadie y nadie repite cadena.
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { limpiarTrazos } from '../../lib/trazos.js';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const DURACIONES = [60, 90, 120, 180];
+const INICIOS = ['repartida', 'propia'];
 
-// Los dibujos viajan como trazos, no como imagenes: pesan mucho menos, se ven
-// nitidos en cualquier pantalla y permiten deshacer.
-const MAX_TRAZOS = 400;
-const MAX_PUNTOS = 1200;
+// Frases de arranque, para no quedarse en blanco y para que la cadena empiece
+// con algo que de juego. Son del estilo de Gartic Phone: una accion rara, un
+// objeto fuera de sitio, algo que se pueda dibujar pero cueste contarlo.
+const { frases: FRASES } = JSON.parse(
+  fs.readFileSync(path.join(AQUI, 'frases.json'), 'utf8'),
+);
 
-function limpiarTrazos(trazos) {
-  if (!Array.isArray(trazos)) return [];
-  return trazos.slice(0, MAX_TRAZOS).map((t) => ({
-    c: Math.max(0, Math.min(11, Math.round(Number(t?.c) || 0))),
-    w: Math.max(0, Math.min(3, Math.round(Number(t?.w) || 0))),
-    p: (Array.isArray(t?.p) ? t.p : [])
-      .slice(0, MAX_PUNTOS)
-      .map((v) => Math.max(0, Math.min(1, Math.round(Number(v) * 1000) / 1000 || 0))),
-  })).filter((t) => t.p.length >= 2);
+function barajar(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+// Reparte una frase distinta a cada cadena y deja el primer eslabon hecho.
+function repartirFrases(estado) {
+  const mazo = barajar([...FRASES]);
+  estado.cadenas.forEach((cadena, i) => {
+    cadena.origen = null; // la frase no es de nadie, la pone el juego
+    cadena.pasos[0] = { tipo: 'texto', autor: null, texto: mazo[i % mazo.length], repartida: true };
+  });
+  estado.paso = 1;
 }
 
 function tipoDePaso(paso) {
@@ -87,15 +104,27 @@ const interferencias = {
   reglas: 'REGLAS-INTERFERENCIAS.md',
   accionesCalladas: ['guardar'],
 
-  configPorDefecto: { duracion: 90 },
+  configPorDefecto: { duracion: 90, inicio: 'repartida' },
 
   opcionesConfig: [
+    {
+      clave: 'inicio',
+      etiqueta: 'La primera frase',
+      tipo: 'opciones',
+      valores: INICIOS,
+      etiquetas: { repartida: 'La reparte el juego', propia: 'La escribe cada uno' },
+      ayudas: {
+        repartida: 'Cada cadena arranca con una frase del juego, de las raras',
+        propia: 'Cada uno abre su cadena con lo que se le ocurra',
+      },
+    },
     { clave: 'duracion', etiqueta: 'Segundos para dibujar', tipo: 'opciones', valores: DURACIONES },
   ],
 
   normalizarConfig(config = {}) {
     const base = { ...interferencias.configPorDefecto, ...config };
     base.duracion = DURACIONES.includes(Number(base.duracion)) ? Number(base.duracion) : 90;
+    base.inicio = INICIOS.includes(base.inicio) ? base.inicio : 'repartida';
     return base;
   },
 
@@ -109,6 +138,7 @@ const interferencias = {
       entregas: {},
       presentacion: null,
     };
+    if (estado.config.inicio === 'repartida') repartirFrases(estado);
     abrirPaso(estado);
     return estado;
   },
@@ -206,6 +236,7 @@ const interferencias = {
         estado.cadenas = orden.map((id) => ({ origen: id, pasos: [] }));
         estado.paso = 0;
         estado.presentacion = null;
+        if (estado.config.inicio === 'repartida') repartirFrases(estado);
         abrirPaso(estado);
         return;
       }
@@ -283,7 +314,7 @@ const interferencias = {
           total: estado.cadenas.length,
           hasta,
           largo: estado.cadenas[cadena].pasos.length,
-          origen: nombres[estado.cadenas[cadena].origen],
+          origen: nombres[estado.cadenas[cadena].origen] ?? null,
           pasos: estado.cadenas[cadena].pasos.slice(0, hasta).map((p) => ({
             ...p, autor: nombres[p.autor] ?? 'Alguien',
           })),
@@ -295,7 +326,7 @@ const interferencias = {
       ...base,
       resumen: estado.cadenas.map((c, i) => ({
         indice: i,
-        origen: nombres[c.origen] ?? 'Alguien',
+        origen: nombres[c.origen] ?? null,
         frase: c.pasos[0]?.texto ?? '',
         final: c.pasos[c.pasos.length - 1]?.texto ?? null,
         largo: c.pasos.length,

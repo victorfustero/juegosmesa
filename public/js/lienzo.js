@@ -12,7 +12,11 @@ export const COLORES = [
   '#3b7ddd', '#8b5cf6', '#ec6ba8', '#8b5a2b',
 ];
 
-const GROSORES = [0.006, 0.014, 0.03, 0.065];
+export const GROSORES = [0.006, 0.014, 0.03, 0.065];
+
+// Colores con los que se reparte a los jugadores cuando cada uno pinta de un
+// color distinto: el blanco se queda fuera, que el fondo tambien es blanco.
+export const COLORES_JUGADOR = [0, 3, 8, 6, 4, 9, 7, 10, 11, 5];
 const FONDO = '#ffffff';
 
 // Dibuja unos trazos en un canvas ya dimensionado.
@@ -57,10 +61,19 @@ export function vistaDibujo(trazos) {
 }
 
 // Lienzo con el que se puede dibujar.
-export function crearLienzo({ trazosIniciales, alCambiar } = {}) {
+//
+//   trazosFondo  lo que ya hay pintado debajo y no se toca (los trazos de los
+//                demas en El Farsante)
+//   soloUno      solo deja hacer un trazo: al levantar el dedo se acabo
+//   colorFijo    el jugador no elige color, se le ha asignado uno
+//   grosorFijo   igual con el grosor
+export function crearLienzo({
+  trazosIniciales, trazosFondo, soloUno, colorFijo, grosorFijo, alCambiar,
+} = {}) {
   let trazos = Array.isArray(trazosIniciales) ? trazosIniciales.map((t) => ({ ...t, p: [...t.p] })) : [];
-  let color = 0;
-  let grosor = 1;
+  const fondo = Array.isArray(trazosFondo) ? trazosFondo : [];
+  let color = colorFijo ?? 0;
+  let grosor = grosorFijo ?? 1;
   let trazando = null;
 
   const caja = nodo('div', 'lienzo');
@@ -69,7 +82,7 @@ export function crearLienzo({ trazosIniciales, alCambiar } = {}) {
   marco.append(canvas);
   caja.append(marco);
 
-  const repintar = () => pintarTrazos(canvas, trazos);
+  const repintar = () => pintarTrazos(canvas, [...fondo, ...trazos]);
 
   const ajustar = () => {
     const lado = Math.max(1, Math.round(marco.clientWidth * (window.devicePixelRatio || 1)));
@@ -92,6 +105,7 @@ export function crearLienzo({ trazosIniciales, alCambiar } = {}) {
   const redondea = (v) => Math.round(v * 1000) / 1000;
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (soloUno && trazos.length >= 1) return; // ya has hecho tu raya
     e.preventDefault();
     try { canvas.setPointerCapture(e.pointerId); } catch { /* el navegador no siempre deja */ }
     const [x, y] = puntoDe(e);
@@ -125,7 +139,7 @@ export function crearLienzo({ trazosIniciales, alCambiar } = {}) {
   // ------------------------------------------------------------ herramientas
 
   const paleta = nodo('div', 'paleta');
-  const botonesColor = COLORES.map((c, i) => {
+  const botonesColor = colorFijo != null ? [] : COLORES.map((c, i) => {
     const b = nodo('button', 'color' + (i === color ? ' elegido' : ''));
     b.type = 'button';
     b.style.background = c;
@@ -140,7 +154,7 @@ export function crearLienzo({ trazosIniciales, alCambiar } = {}) {
   });
 
   const barra = nodo('div', 'herramientas');
-  const botonesGrosor = GROSORES.map((g, i) => {
+  const botonesGrosor = grosorFijo != null ? [] : GROSORES.map((g, i) => {
     const b = nodo('button', 'grosor' + (i === grosor ? ' elegido' : ''));
     b.type = 'button';
     b.title = 'Grosor';
@@ -157,7 +171,7 @@ export function crearLienzo({ trazosIniciales, alCambiar } = {}) {
     return b;
   });
 
-  const deshacer = nodo('button', 'boton pequeno', 'Deshacer');
+  const deshacer = nodo('button', 'boton pequeno', soloUno ? 'Borrar y repetir' : 'Deshacer');
   deshacer.type = 'button';
   deshacer.addEventListener('click', () => {
     trazos.pop();
@@ -182,8 +196,11 @@ export function crearLienzo({ trazosIniciales, alCambiar } = {}) {
     alCambiar?.(trazos);
   });
 
-  barra.append(deshacer, limpiar);
-  caja.append(paleta, barra);
+  // Con un solo trazo, "borrar todo" y "deshacer" son lo mismo.
+  barra.append(deshacer);
+  if (!soloUno) barra.append(limpiar);
+  if (colorFijo == null) caja.append(paleta);
+  caja.append(barra);
 
   requestAnimationFrame(ajustar);
   const observador = new ResizeObserver(ajustar);
