@@ -63,7 +63,7 @@ server/
     registro.js         catálogo de juegos
     tr3s/               el juego TR3S (reglas + bolsa de letras)
     mentevacuna/        Mente Vacuna (reglas + banco de preguntas)
-    interferencias/     Interferencias
+    interferencias/     Interferencias (reglas + palabras y frases de arranque)
     unanimo/            Unánimo (reglas + lista de temas)
     farsante/           El Farsante (reglas + categorias y palabras)
     justone/            Just One (reglas + lista de palabras)

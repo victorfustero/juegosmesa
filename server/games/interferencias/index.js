@@ -18,14 +18,24 @@ import { limpiarTrazos } from '../../lib/trazos.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const DURACIONES = [60, 90, 120, 180];
-const INICIOS = ['repartida', 'propia'];
+const INICIOS = ['palabra', 'frase', 'propia'];
 
-// Frases de arranque, para no quedarse en blanco y para que la cadena empiece
-// con algo que de juego. Son del estilo de Gartic Phone: una accion rara, un
-// objeto fuera de sitio, algo que se pueda dibujar pero cueste contarlo.
+// Dos maneras de arrancar una cadena, para no quedarse en blanco y para que
+// empiece con algo que de juego:
+//
+//   palabras - una cosa de una pieza, facil de dibujar pero con algo que
+//              contar (nada de casa, arbol o pelota). Es lo normal.
+//   frases   - escenas al estilo de Gartic Phone: una accion rara, un objeto
+//              fuera de sitio. Se dibujan mucho peor, asi que van aparte como
+//              modo avanzado.
+const { palabras: PALABRAS } = JSON.parse(
+  fs.readFileSync(path.join(AQUI, 'palabras.json'), 'utf8'),
+);
 const { frases: FRASES } = JSON.parse(
   fs.readFileSync(path.join(AQUI, 'frases.json'), 'utf8'),
 );
+
+const MAZOS = { palabra: PALABRAS, frase: FRASES };
 
 function barajar(array) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -35,9 +45,9 @@ function barajar(array) {
   return array;
 }
 
-// Reparte una frase distinta a cada cadena y deja el primer eslabon hecho.
-function repartirFrases(estado) {
-  const mazo = barajar([...FRASES]);
+// Reparte un arranque distinto a cada cadena y deja el primer eslabon hecho.
+function repartirInicio(estado) {
+  const mazo = barajar([...(MAZOS[estado.config.inicio] ?? PALABRAS)]);
   estado.cadenas.forEach((cadena, i) => {
     cadena.origen = null; // la frase no es de nadie, la pone el juego
     cadena.pasos[0] = { tipo: 'texto', autor: null, texto: mazo[i % mazo.length], repartida: true };
@@ -97,24 +107,25 @@ function cerrarPaso(estado, api) {
 const interferencias = {
   id: 'interferencias',
   nombre: 'Interferencias',
-  descripcion: 'El teléfono escacharrado con dibujos: escribes una frase, otro la dibuja, otro adivina qué es y así hasta que no queda nada en pie.',
+  descripcion: 'El teléfono escacharrado con dibujos: dibujas lo que te toca, otro adivina qué es, otro lo vuelve a dibujar y así hasta que no queda nada en pie.',
   minJugadores: 3,
   maxJugadores: 10,
   disponible: true,
   reglas: 'REGLAS-INTERFERENCIAS.md',
   accionesCalladas: ['guardar'],
 
-  configPorDefecto: { duracion: 90, inicio: 'repartida' },
+  configPorDefecto: { duracion: 90, inicio: 'palabra' },
 
   opcionesConfig: [
     {
       clave: 'inicio',
-      etiqueta: 'La primera frase',
+      etiqueta: 'Cómo empieza cada cadena',
       tipo: 'opciones',
       valores: INICIOS,
-      etiquetas: { repartida: 'La reparte el juego', propia: 'La escribe cada uno' },
+      etiquetas: { palabra: 'Palabra', frase: 'Frase', propia: 'La pone cada uno' },
       ayudas: {
-        repartida: 'Cada cadena arranca con una frase del juego, de las raras',
+        palabra: 'El juego reparte una cosa concreta y fácil de dibujar',
+        frase: 'Avanzado: escenas raras del tipo «un pingüino atracando un banco», que cuesta lo suyo dibujar',
         propia: 'Cada uno abre su cadena con lo que se le ocurra',
       },
     },
@@ -124,7 +135,7 @@ const interferencias = {
   normalizarConfig(config = {}) {
     const base = { ...interferencias.configPorDefecto, ...config };
     base.duracion = DURACIONES.includes(Number(base.duracion)) ? Number(base.duracion) : 90;
-    base.inicio = INICIOS.includes(base.inicio) ? base.inicio : 'repartida';
+    base.inicio = INICIOS.includes(base.inicio) ? base.inicio : 'palabra';
     return base;
   },
 
@@ -138,7 +149,7 @@ const interferencias = {
       entregas: {},
       presentacion: null,
     };
-    if (estado.config.inicio === 'repartida') repartirFrases(estado);
+    if (estado.config.inicio !== 'propia') repartirInicio(estado);
     abrirPaso(estado);
     return estado;
   },
@@ -236,7 +247,7 @@ const interferencias = {
         estado.cadenas = orden.map((id) => ({ origen: id, pasos: [] }));
         estado.paso = 0;
         estado.presentacion = null;
-        if (estado.config.inicio === 'repartida') repartirFrases(estado);
+        if (estado.config.inicio !== 'propia') repartirInicio(estado);
         abrirPaso(estado);
         return;
       }

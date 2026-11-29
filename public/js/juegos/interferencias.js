@@ -201,7 +201,7 @@ function montarFinal(contenedor, estado, acciones) {
     cab.append(nodo('strong', null, c.frase || '(sin frase)'));
     caja.append(cab);
     const pie = nodo('div', 'grupo-miembros');
-    pie.append(nodo('span', 'quien-chip', c.origen ? `empezó ${c.origen}` : 'frase del juego'));
+    pie.append(nodo('span', 'quien-chip', c.origen ? `empezó ${c.origen}` : 'lo puso el juego'));
     if (c.final && c.final !== c.frase) pie.append(nodo('span', 'quien-chip', `acabó en «${c.final}»`));
     caja.append(pie);
     caja.addEventListener('click', () => acciones.enviar({ tipo: 'verCadena', cadena: c.indice }));
