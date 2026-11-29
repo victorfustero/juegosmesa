@@ -5,6 +5,10 @@
 //
 // Sin este fichero el juego funciona igual, pero todas las palabras pasan a
 // votacion del grupo en vez de validarse solas.
+//
+// Con --opcional, si no se puede descargar nada avisa pero termina bien. Es
+// lo que usa el despliegue en Render: que falle la descarga no debe tumbar
+// una version que por lo demas funciona.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,8 +74,13 @@ const main = async () => {
     }
   }
 
+  const opcional = process.argv.includes('--opcional');
   console.error('\nNo se ha podido descargar ninguna lista.');
   console.error(`Puedes dejar tu propio fichero, una palabra por linea, en:\n  ${DESTINO}\n`);
+  if (opcional) {
+    console.error('AVISO - el juego arrancara votando todas las palabras.\n');
+    return;
+  }
   process.exitCode = 1;
 };
 

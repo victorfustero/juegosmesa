@@ -12,9 +12,9 @@ services:
     region: frankfurt          # el centro de datos mas cercano a Espana
 
     # El diccionario no esta en el repositorio (son 6,7 MB), asi que se baja en
-    # cada despliegue. Si la descarga falla, el despliegue sigue adelante: el
-    # juego funciona igual, solo que votando todas las palabras.
-    buildCommand: npm ci && (npm run diccionario || echo "AVISO: sin diccionario, se votaran todas las palabras")
+    # cada despliegue. Con --opcional, si la descarga falla el despliegue sigue
+    # adelante y el juego arranca votando todas las palabras.
+    buildCommand: npm ci && node scripts/descargar-diccionario.mjs --opcional
     startCommand: npm start
 
     healthCheckPath: /api/salud
