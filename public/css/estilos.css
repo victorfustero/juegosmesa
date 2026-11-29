@@ -241,7 +241,15 @@ input[type="text"]:focus, select:focus {
   color: var(--acento);
   text-transform: uppercase;
 }
-.nombre-jugador { flex: 1; font-weight: 600; }
+.nombre-jugador { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quien-bloque { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rol {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texto-suave);
+  font-weight: 650;
+}
 .insignia {
   font-size: 0.7rem;
   text-transform: uppercase;
@@ -309,38 +317,72 @@ li.ausente { opacity: 0.5; }
 
 /* ------------------------------------------------------------------- TR3S */
 
-.barra-juego {
+.cabecera-tiempo { padding: 14px 16px 16px; }
+.fila-tiempo {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 2px;
+  margin-bottom: 10px;
 }
-.barra-juego .ronda { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--texto-suave); }
+.fila-tiempo .ronda {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--texto-suave);
+  font-weight: 650;
+}
 .reloj {
-  font-size: 1.7rem;
+  margin: 0;
+  font-size: 3.1rem;
+  line-height: 0.95;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--acento);
 }
 .reloj.apremio { color: var(--fallo); animation: latido 1s ease-in-out infinite; }
 @keyframes latido { 50% { opacity: 0.45; } }
 
+.titulo-pantalla { padding: 4px 2px; }
+.titulo-pantalla h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+.titulo-pantalla .pista { margin-top: 4px; }
+
 .reloj.parado { color: var(--texto-suave); }
 
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--info);
+  background: rgba(124, 176, 255, 0.12);
+  border: 1px solid rgba(124, 176, 255, 0.35);
+}
+.banner strong {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.banner span { color: var(--texto); }
+.banner[hidden] { display: none; }
+
 .banner-pausa {
-  padding: 12px 14px;
   text-align: center;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-size: 0.85rem;
-  color: var(--info);
-  background: rgba(124, 176, 255, 0.12);
-  border: 1px solid rgba(124, 176, 255, 0.35);
-  border-radius: 11px;
 }
-.banner-pausa[hidden] { display: none; }
+.banner-votacion {
+  color: var(--acento);
+  background: rgba(255, 201, 77, 0.12);
+  border-color: rgba(255, 201, 77, 0.4);
+}
 
 .controles-anfitrion {
   display: flex;
@@ -363,8 +405,9 @@ li.ausente { opacity: 0.5; }
   font-weight: 800;
 }
 
-.progreso { height: 5px; border-radius: 999px; background: var(--borde); overflow: hidden; }
+.progreso { height: 7px; border-radius: 999px; background: var(--borde); overflow: hidden; }
 .progreso > div { height: 100%; background: var(--acento); transition: width 0.25s linear; }
+.progreso > div.apremio { background: var(--fallo); }
 
 .cuadricula {
   display: grid;
@@ -530,21 +573,70 @@ li.ausente { opacity: 0.5; }
 .fila-palabra {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  font-size: 0.95rem;
+  gap: 11px;
+  padding: 7px 0;
 }
-.fila-palabra .quien { color: var(--texto-suave); flex: 0 0 5.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fila-palabra .cual { flex: 1; font-weight: 650; }
-.fila-palabra .cual.invalida { color: var(--texto-suave); text-decoration: line-through; font-weight: 400; }
-.fila-palabra .motivo { color: var(--texto-suave); font-size: 0.78rem; font-weight: 400; text-decoration: none; display: block; }
-.fila-palabra .marca { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: rgba(124, 176, 255, 0.16); color: var(--info); font-weight: 700; }
-.fila-palabra .pts { flex: 0 0 auto; font-weight: 800; min-width: 2.6em; text-align: right; }
-.fila-palabra .pts.cero { color: var(--texto-suave); }
+.palabra-bloque { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.palabra-linea { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.fila-palabra .cual { font-size: 1.05rem; font-weight: 700; }
+.fila-palabra .cual.invalida { color: var(--texto-suave); text-decoration: line-through; font-weight: 500; }
+.fila-palabra .quien { color: var(--texto-suave); font-size: 0.8rem; }
+.marca-coincide {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(124, 176, 255, 0.18);
+  color: var(--info);
+  font-weight: 800;
+}
 
-.podio { display: flex; flex-direction: column; gap: 8px; }
-.podio li { font-size: 1.05rem; }
-.podio li.primero { border-color: var(--acento); background: rgba(255, 201, 77, 0.1); }
-.podio .medalla { font-size: 1.3rem; width: 34px; text-align: center; }
+/* Bola con los puntos. El color dice de un vistazo cuanto vale cada palabra. */
+.bola {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  font-weight: 800;
+  background: var(--tarjeta-alta);
+  border: 1px solid var(--borde);
+  color: var(--texto-suave);
+}
+.bola-1 { color: var(--texto); }
+.bola-2 { background: rgba(95, 211, 160, 0.18); border-color: rgba(95, 211, 160, 0.5); color: var(--exito); }
+.bola-3 { background: var(--acento); border-color: var(--acento); color: #241c00; }
+.bola-0 { background: transparent; color: #5b6479; }
+.bola-bono { width: auto; padding: 0 11px; border-radius: 999px; background: rgba(255, 201, 77, 0.18); border-color: rgba(255, 201, 77, 0.45); color: var(--acento); }
+
+.leyenda {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde);
+}
+.leyenda-fila { display: flex; align-items: center; gap: 10px; font-size: 0.84rem; color: var(--texto-suave); }
+.leyenda .bola { width: 26px; height: 26px; font-size: 0.85rem; }
+
+/* Marcador con puntos de la ronda y total. */
+.cabecera-marcador { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cabecera-columnas { display: flex; gap: 10px; }
+.cabecera-columnas span {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--texto-suave);
+  text-align: right;
+}
+.marcador li { font-size: 1.02rem; }
+.marcador li.primero { border-color: var(--acento); background: rgba(255, 201, 77, 0.1); }
+.marcador .medalla { flex: 0 0 30px; font-size: 1.25rem; text-align: center; color: var(--texto-suave); }
+.marcador .suma { flex: 0 0 2.6em; text-align: right; color: var(--exito); font-weight: 700; font-size: 0.92rem; }
+.marcador .total { flex: 0 0 2.6em; text-align: right; font-weight: 800; font-size: 1.25rem; color: var(--acento); }
 
 .pila { display: flex; flex-direction: column; gap: 14px; }

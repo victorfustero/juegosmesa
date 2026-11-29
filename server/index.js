@@ -71,7 +71,7 @@ io.on('connection', (socket) => {
 
   socket.on('sala:unirse', ({ codigo, nombre, jugadorId } = {}, cb) => {
     const sala = salas.obtener(codigo);
-    if (!sala) return responder(cb, { ok: false, error: 'No existe ninguna sala con ese codigo' });
+    if (!sala) return responder(cb, { ok: false, error: 'No existe ninguna sala con ese código' });
     try {
       const jugador = sala.anadirJugador({ id: jugadorId, nombre: limpiarNombre(nombre) });
       entrar(sala, jugador);
@@ -95,9 +95,9 @@ io.on('connection', (socket) => {
 
   socket.on('sala:configurar', ({ juegoId, config } = {}, cb) => {
     const sala = salaActual();
-    if (!sala) return responder(cb, { ok: false, error: 'No estas en ninguna sala' });
+    if (!sala) return responder(cb, { ok: false, error: 'No estás en ninguna sala' });
     if (sala.anfitrionId !== socket.data.jugadorId) {
-      return responder(cb, { ok: false, error: 'Solo el anfitrion puede cambiar la configuracion' });
+      return responder(cb, { ok: false, error: 'Solo el anfitrión puede cambiar la configuración' });
     }
     if (sala.fase !== 'lobby') return responder(cb, { ok: false, error: 'La partida ya ha empezado' });
     try {
@@ -111,9 +111,9 @@ io.on('connection', (socket) => {
 
   socket.on('partida:empezar', ({ config } = {}, cb) => {
     const sala = salaActual();
-    if (!sala) return responder(cb, { ok: false, error: 'No estas en ninguna sala' });
+    if (!sala) return responder(cb, { ok: false, error: 'No estás en ninguna sala' });
     if (sala.anfitrionId !== socket.data.jugadorId) {
-      return responder(cb, { ok: false, error: 'Solo el anfitrion puede empezar' });
+      return responder(cb, { ok: false, error: 'Solo el anfitrión puede empezar' });
     }
     try {
       sala.empezar(config);
@@ -126,9 +126,9 @@ io.on('connection', (socket) => {
 
   socket.on('partida:lobby', (_datos, cb) => {
     const sala = salaActual();
-    if (!sala) return responder(cb, { ok: false, error: 'No estas en ninguna sala' });
+    if (!sala) return responder(cb, { ok: false, error: 'No estás en ninguna sala' });
     if (sala.anfitrionId !== socket.data.jugadorId) {
-      return responder(cb, { ok: false, error: 'Solo el anfitrion puede volver al lobby' });
+      return responder(cb, { ok: false, error: 'Solo el anfitrión puede volver al lobby' });
     }
     sala.volverAlLobby();
     difundir(sala);

@@ -22,8 +22,8 @@ const JUEGOS = [tr3s];
 // Juegos previstos que todavia no estan implementados. Aparecen en el lobby
 // en gris para que se vea por donde va la cosa.
 export const PROXIMAMENTE = [
-  { id: 'mentevacuna', nombre: 'Mente Vacuna', descripcion: 'Responde a la pregunta igual que la mayoria del grupo.' },
-  { id: 'unanimo', nombre: 'Unanimo', descripcion: 'Escribe palabras relacionadas con un tema y puntua por coincidir.' },
+  { id: 'mentevacuna', nombre: 'Mente Vacuna', descripcion: 'Responde a la pregunta igual que la mayoría del grupo.' },
+  { id: 'unanimo', nombre: 'Unánimo', descripcion: 'Escribe palabras relacionadas con un tema y puntúa por coincidir.' },
 ];
 
 export const juegos = new Map(JUEGOS.map((j) => [j.id, j]));

@@ -62,7 +62,7 @@ export class Sala {
     }
 
     if (this.jugadores.size >= MAX_JUGADORES) {
-      throw new Error('La sala esta llena');
+      throw new Error('La sala está llena');
     }
 
     const jugador = {
@@ -130,7 +130,7 @@ export class Sala {
 
   elegirJuego(juegoId, config) {
     const juego = obtenerJuego(juegoId);
-    if (!juego) throw new Error('Ese juego no existe todavia');
+    if (!juego) throw new Error('Ese juego no existe todavía');
     this.juegoId = juegoId;
     this.config = juego.normalizarConfig(config ?? this.config);
     this.ultimaActividad = Date.now();
@@ -138,7 +138,7 @@ export class Sala {
 
   empezar(config) {
     const juego = this.juego;
-    if (!juego) throw new Error('Ese juego no existe todavia');
+    if (!juego) throw new Error('Ese juego no existe todavía');
     const jugadores = this.listaJugadores();
     if (jugadores.length < juego.minJugadores) {
       throw new Error(`Hacen falta al menos ${juego.minJugadores} jugadores`);

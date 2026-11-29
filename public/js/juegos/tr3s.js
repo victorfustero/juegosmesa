@@ -1,6 +1,6 @@
-// Pantallas de TR3S. El servidor manda; aqui solo se pinta y se avisa de las
-// pulsaciones. La comprobacion de letras que se ve mientras escribes es una
-// copia local para dar feedback al instante: la que cuenta es la del servidor.
+// Pantallas de TR3S. El servidor manda; aquí solo se pinta y se avisa de las
+// pulsaciones. La comprobación de letras que se ve mientras escribes es una
+// copia local para dar respuesta al instante: la que cuenta es la del servidor.
 
 const MARCA_ENYE = '\u0001';
 
@@ -46,14 +46,21 @@ function tarjeta(...hijos) {
   return el;
 }
 
+function boton(clase, texto, alPulsar) {
+  const b = nodo('button', clase, texto);
+  b.type = 'button';
+  if (alPulsar) b.addEventListener('click', alPulsar);
+  return b;
+}
+
 function reloj(segundos) {
   const s = Math.max(0, Math.ceil(segundos));
-  return `${String(Math.floor(s / 60)).padStart(1, '0')}:${String(s % 60).padStart(2, '0')}`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 // --------------------------------------------------------------- estado local
 
-let montaje = null;     // { clave, refs }
+let montaje = null;     // { clave, refs, ultimoJuego }
 let votosLocales = {};  // votos marcados antes de enviarlos
 
 function reiniciar() {
@@ -63,25 +70,54 @@ function reiniciar() {
 
 // ------------------------------------------------------------------- comunes
 
-function barraSuperior(juego, extra) {
-  const barra = nodo('div', 'barra-juego');
-  const izq = nodo('div');
-  izq.append(nodo('p', 'ronda', `Ronda ${juego.ronda} de ${juego.rondas}`));
-  if (extra) izq.append(nodo('p', 'pista', extra));
-  barra.append(izq);
-  const r = nodo('div', 'reloj', '');
-  barra.append(r);
-  return { barra, reloj: r };
+// Cabecera con la ronda y el cronómetro grande.
+function cabeceraTiempo(juego) {
+  const caja = nodo('div', 'tarjeta cabecera-tiempo');
+
+  const fila = nodo('div', 'fila-tiempo');
+  fila.append(nodo('p', 'ronda', `Ronda ${juego.ronda} de ${juego.rondas}`));
+  const relojEl = nodo('p', 'reloj', '');
+  fila.append(relojEl);
+  caja.append(fila);
+
+  const progreso = nodo('div', 'progreso');
+  const relleno = nodo('div');
+  progreso.append(relleno);
+  caja.append(progreso);
+
+  return { caja, relojEl, relleno };
 }
 
-// Cuadricula con los numeros de linea alrededor, como en el juego de mesa:
+// Lista de jugadores con su nombre y si es anfitrión o invitado.
+// `insignia` devuelve el nodo de estado que va a la derecha de cada uno.
+function panelJugadores(estado, titulo, insignia) {
+  const lista = nodo('ul', 'jugadores');
+  for (const j of estado.jugadores) {
+    const li = nodo('li', j.conectado ? '' : 'ausente');
+    li.append(nodo('span', 'avatar', (j.nombre ?? '?').charAt(0)));
+
+    const bloque = nodo('div', 'quien-bloque');
+    bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
+    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    li.append(bloque);
+
+    if (!j.conectado) li.append(nodo('span', 'insignia gris', 'sin conexión'));
+    const extra = insignia?.(j);
+    if (extra) li.append(extra);
+
+    lista.append(li);
+  }
+  return tarjeta(nodo('h2', 'titulo-seccion', titulo), lista);
+}
+
+// Cuadrícula con los números de línea alrededor, como en el juego de mesa:
 // 1-2-3 a la izquierda de cada fila y 4-5-6 encima de cada columna.
 function cuadriculaDe(juego) {
   const grid = nodo('div', 'cuadricula');
   const celdas = [];
   const marcas = [];
 
-  const marca = (lineaId, numero, flecha, clase) => {
+  const rotulo = (lineaId, numero, flecha, clase) => {
     const caja = nodo('div', 'rotulo ' + clase);
     caja.append(nodo('span', 'num-grande', String(numero)));
     caja.append(nodo('span', 'flecha', flecha));
@@ -90,10 +126,10 @@ function cuadriculaDe(juego) {
   };
 
   grid.append(nodo('div', 'esquina'));
-  for (let c = 0; c < 3; c++) grid.append(marca(3 + c, 4 + c, '▾', 'rotulo-col'));
+  for (let c = 0; c < 3; c++) grid.append(rotulo(3 + c, 4 + c, '▾', 'rotulo-col'));
 
   for (let f = 0; f < 3; f++) {
-    grid.append(marca(f, 1 + f, '▸', 'rotulo-fila'));
+    grid.append(rotulo(f, 1 + f, '▸', 'rotulo-fila'));
     for (let c = 0; c < 3; c++) {
       const i = f * 3 + c;
       celdas[i] = nodo('div', 'celda', juego.cuadricula[i]);
@@ -104,24 +140,41 @@ function cuadriculaDe(juego) {
   return { grid, celdas, marcas };
 }
 
-// Botonera que solo ve el anfitrion: parar el reloj o cortar la partida.
+function bolaPuntos(puntos) {
+  const valor = Number(puntos) || 0;
+  return nodo('span', `bola bola-${valor}`, String(valor));
+}
+
+function leyendaPuntos() {
+  const caja = nodo('div', 'leyenda');
+  const filas = [
+    [3, 'en orden y alguien más la ha escrito'],
+    [2, 'las 3 letras en orden'],
+    [1, 'las 3 letras, desordenadas'],
+    [0, 'le faltan letras o el grupo la ha rechazado'],
+  ];
+  for (const [puntos, texto] of filas) {
+    const fila = nodo('div', 'leyenda-fila');
+    fila.append(bolaPuntos(puntos));
+    fila.append(nodo('span', null, texto));
+    caja.append(fila);
+  }
+  return caja;
+}
+
+// Botonera que solo ve el anfitrión: parar el reloj o cortar la partida.
 function controlesAnfitrion(estado, acciones) {
   if (!estado.soyAnfitrion) return { caja: null, pausa: null };
 
   const caja = nodo('div', 'controles-anfitrion');
 
-  const pausa = nodo('button', 'boton pequeno', estado.juego.pausado ? 'Reanudar' : 'Pausa');
-  pausa.type = 'button';
-  pausa.addEventListener('click', () => {
-    const enPausa = montaje?.ultimoJuego?.pausado;
-    acciones.enviar({ tipo: enPausa ? 'reanudar' : 'pausa' });
+  const pausa = boton('boton pequeno', estado.juego.pausado ? 'Reanudar' : 'Pausa', () => {
+    acciones.enviar({ tipo: montaje?.ultimoJuego?.pausado ? 'reanudar' : 'pausa' });
   });
 
-  const fin = nodo('button', 'boton pequeno peligro', 'Terminar partida');
-  fin.type = 'button';
   let armado = false;
   let aviso = null;
-  fin.addEventListener('click', () => {
+  const fin = boton('boton pequeno peligro', 'Terminar partida', () => {
     if (!armado) {
       armado = true;
       fin.textContent = 'Pulsa otra vez';
@@ -137,35 +190,16 @@ function controlesAnfitrion(estado, acciones) {
 }
 
 function bannerPausa() {
-  return nodo('div', 'banner-pausa', 'Partida en pausa');
-}
-
-function marcador(estado, titulo = 'Marcador') {
-  const lista = nodo('ul', 'jugadores podio');
-  const orden = [...estado.jugadores].sort((a, b) => b.puntos - a.puntos);
-  const medallas = ['\u{1F947}', '\u{1F948}', '\u{1F949}'];
-  orden.forEach((j, i) => {
-    const li = nodo('li', i === 0 && j.puntos > 0 ? 'primero' : '');
-    li.append(nodo('span', 'avatar', (j.nombre ?? '?').charAt(0)));
-    li.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tu)' : '')));
-    if (medallas[i] && j.puntos > 0) li.append(nodo('span', 'medalla', medallas[i]));
-    li.append(nodo('span', 'puntos-jugador', String(j.puntos)));
-    lista.append(li);
-  });
-  const bloque = tarjeta(nodo('h2', 'titulo-seccion', titulo), lista);
-  return bloque;
+  return nodo('div', 'banner banner-pausa', 'Partida en pausa');
 }
 
 // --------------------------------------------------------------- escribiendo
 
 function montarEscribiendo(contenedor, estado, acciones) {
   const juego = estado.juego;
-  const { barra, reloj: relojEl } = barraSuperior(juego);
-  const progreso = nodo('div', 'progreso');
-  const relleno = nodo('div');
-  progreso.append(relleno);
-
+  const tiempo = cabeceraTiempo(juego);
   const { grid, celdas, marcas } = cuadriculaDe(juego);
+
   const apagarResaltado = () => {
     for (const c of celdas) c.classList.remove('marcada');
     for (const m of marcas) m.classList.remove('marcada');
@@ -235,50 +269,62 @@ function montarEscribiendo(contenedor, estado, acciones) {
     return bloque;
   });
 
-  const botonFin = nodo('button', 'boton principal grande', 'Ya he terminado');
-  botonFin.type = 'button';
-  botonFin.addEventListener('click', () => {
+  const avisoFin = nodo('p', 'aviso');
+  avisoFin.hidden = true;
+
+  const botonFin = boton('boton principal grande', 'Ya he terminado', () => {
+    const escritas = entradas.filter((e) => normalizar(e.input.value).length >= 3);
+    if (escritas.length === 0) {
+      avisoFin.textContent = 'Te falta alguna palabra: escribe al menos una antes de cerrar.';
+      avisoFin.hidden = false;
+      entradas[0].input.focus();
+      return;
+    }
+    avisoFin.hidden = true;
     for (const e of entradas) enviarPalabra(Number(e.input.dataset.linea), e.input.value, acciones, true);
     acciones.enviar({ tipo: 'terminado' });
   });
 
-  const botonSeguir = nodo('button', 'boton fantasma', 'Seguir escribiendo');
-  botonSeguir.type = 'button';
+  const botonSeguir = boton('boton fantasma', 'Seguir escribiendo', () => {
+    acciones.enviar({ tipo: 'seguirEscribiendo' });
+  });
   botonSeguir.hidden = true;
-  botonSeguir.addEventListener('click', () => acciones.enviar({ tipo: 'seguirEscribiendo' }));
-
-  const terminados = nodo('div', 'terminados');
-
-  const pista = nodo('p', 'pista',
-    'Cada palabra debe llevar las 3 letras de su linea. 2 puntos si van en ese orden, '
-    + '1 si van desordenadas y 3 si van en orden y alguien mas escribe la misma palabra.');
 
   function actualizarBotonFin() {
-    const completas = entradas.every((e) => normalizar(e.input.value).length >= 3);
     const juegoAhora = montaje?.ultimoJuego;
-    botonFin.disabled = !completas || Boolean(juegoAhora?.heTerminado) || Boolean(juegoAhora?.pausado);
+    const escritas = entradas.filter((e) => normalizar(e.input.value).length >= 3).length;
+    botonFin.disabled = Boolean(juegoAhora?.heTerminado) || Boolean(juegoAhora?.pausado);
+    botonFin.textContent = escritas === 6
+      ? 'Ya he terminado'
+      : `Ya he terminado (${escritas} de 6)`;
+    if (escritas > 0) avisoFin.hidden = true;
   }
+
+  const pista = nodo('p', 'pista',
+    'En la cuadrícula solo hay consonantes: las vocales las pones tú. '
+    + 'Cada palabra debe llevar las 3 letras de su línea.');
 
   const banner = bannerPausa();
   const controles = controlesAnfitrion(estado, acciones);
+  const panel = nodo('div');
 
   contenedor.replaceChildren(
     ...[
-      barra,
-      progreso,
+      tiempo.caja,
       banner,
       tarjeta(grid),
       tarjeta(...grupos, pista),
       botonFin,
+      avisoFin,
       botonSeguir,
-      terminados,
+      panel,
       controles.caja,
     ].filter(Boolean),
   );
 
   return {
-    relojEl, relleno, entradas, botonFin, botonSeguir, terminados,
-    actualizarBotonFin, banner, pausa: controles.pausa,
+    relojEl: tiempo.relojEl, relleno: tiempo.relleno, entradas, botonFin, botonSeguir,
+    actualizarBotonFin, banner, panel, pausa: controles.pausa, avisoFin,
   };
 }
 
@@ -286,9 +332,9 @@ function pintarMarca(marca, texto, letras) {
   const palabra = normalizar(texto);
   if (!palabra) { marca.textContent = ''; marca.className = 'estado-linea'; return; }
   if (palabra.length < 3 || !contieneLetras(palabra, letras)) {
-    marca.textContent = 'x';
+    marca.textContent = '×';
     marca.className = 'estado-linea mal';
-    marca.title = 'Le faltan letras de la linea';
+    marca.title = 'Le faltan letras de la línea';
     return;
   }
   const orden = letrasEnOrden(palabra, letras);
@@ -308,12 +354,12 @@ function enviarPalabra(lineaId, texto, acciones, inmediato) {
   else pendientes.set(lineaId, setTimeout(mandar, 350));
 }
 
-function refrescarEscribiendo(refs, estado) {
+function refrescarEscribiendo(refs, estado, acciones) {
   const juego = estado.juego;
 
   refs.entradas.forEach((entrada, id) => {
     const delServidor = juego.misPalabras[id] ?? '';
-    // Solo se pisa el campo si no lo estas usando (por ejemplo al reconectar).
+    // Solo se pisa el campo si no lo estás usando (por ejemplo al reconectar).
     if (document.activeElement !== entrada.input && !pendientes.has(id) && entrada.input.value !== delServidor) {
       entrada.input.value = delServidor;
       pintarMarca(entrada.marca, delServidor, entrada.letras);
@@ -327,26 +373,39 @@ function refrescarEscribiendo(refs, estado) {
   refs.botonFin.hidden = juego.heTerminado;
   refs.botonSeguir.hidden = !juego.heTerminado || juego.pausado;
   refs.actualizarBotonFin();
+  if (juego.heTerminado) refs.avisoFin.hidden = true;
 
-  refs.terminados.replaceChildren(...juego.terminados.map((id, i) =>
-    nodo('span', null, `${i + 1}º ${estado.jugadores.find((j) => j.id === id)?.nombre ?? ''}`)));
+  const puesto = new Map(juego.terminados.map((id, i) => [id, i + 1]));
+  refs.panel.replaceChildren(panelJugadores(estado, 'Jugadores', (j) => {
+    const n = puesto.get(j.id);
+    return n
+      ? nodo('span', 'insignia verde', `listo ${n}.º`)
+      : nodo('span', 'insignia gris', 'escribiendo');
+  }));
 }
 
-// ------------------------------------------------------------------ votacion
+// ------------------------------------------------------------------ votación
 
 function montarVotacion(contenedor, estado, acciones) {
   const juego = estado.juego;
-  const { barra, reloj: relojEl } = barraSuperior(juego);
+  const tiempo = cabeceraTiempo(juego);
 
-  const cabecera = nodo('h2', 'titulo-seccion', 'Palabras a votar');
-  const explicacion = nodo('p', 'pista', juego.hayDiccionario
-    ? 'Estas palabras no estan en el diccionario. Decidid entre todos si valen. No puedes votar las tuyas.'
-    : 'No hay diccionario cargado, asi que se votan todas las palabras. No puedes votar las tuyas.');
+  const cuantas = juego.dudosas.length;
+  const varias = cuantas !== 1;
+  const banner = nodo('div', 'banner banner-votacion');
+  banner.append(nodo('strong', null, 'Fase de votación'));
+  banner.append(nodo('span', null, juego.hayDiccionario
+    ? (varias ? `Hay ${cuantas} palabras que no están` : 'Hay 1 palabra que no está')
+      + ` en el diccionario. Decidid entre todos si ${varias ? 'valen' : 'vale'}.`
+    : `No hay diccionario cargado, así que se votan las ${cuantas} palabras. Decidid entre todos.`));
+
+  const explicacion = nodo('p', 'pista', 'No puedes votar las tuyas. Gana la mayoría; si hay empate, la palabra vale.');
 
   const porVotar = juego.dudosas.filter((d) => !d.soyAutor);
-  const enviar = nodo('button', 'boton principal grande', 'Enviar mis votos');
-  enviar.type = 'button';
-  enviar.addEventListener('click', () => acciones.enviar({ tipo: 'votos', votos: votosLocales }));
+
+  const enviar = boton('boton principal grande', 'Enviar mis votos', () => {
+    acciones.enviar({ tipo: 'votos', votos: votosLocales });
+  });
 
   function actualizarEnviar() {
     if (porVotar.length === 0) {
@@ -355,7 +414,7 @@ function montarVotacion(contenedor, estado, acciones) {
       return;
     }
     const faltan = porVotar.filter((d) => typeof votosLocales[d.clave] !== 'boolean').length;
-    enviar.disabled = faltan > 0 || juego.heVotado;
+    enviar.disabled = faltan > 0 || juego.heVotado || juego.pausado;
     enviar.textContent = juego.heVotado
       ? 'Votos enviados'
       : faltan > 0 ? `Faltan ${faltan} por votar` : 'Enviar mis votos';
@@ -365,16 +424,18 @@ function montarVotacion(contenedor, estado, acciones) {
   for (const dudosa of juego.dudosas) {
     const fila = nodo('div', 'dudosa' + (dudosa.soyAutor ? ' mia' : ''));
     fila.append(nodo('span', 'num', String(dudosa.numero)));
+
     const texto = nodo('div', 'palabra');
     texto.append(nodo('strong', null, dudosa.palabra));
     texto.append(nodo('small', null,
-      `${dudosa.etiqueta} (${dudosa.letras.join('-').toUpperCase()})`
-      + (dudosa.soyAutor ? ' - es tuya' : '')));
+      `${dudosa.etiqueta} (${dudosa.letras.join('-').toUpperCase()})`));
     fila.append(texto);
 
-    if (!dudosa.soyAutor) {
+    if (dudosa.soyAutor) {
+      fila.append(nodo('span', 'insignia gris', 'tuya'));
+    } else {
       const voto = nodo('div', 'voto');
-      const si = nodo('button', 'si', 'si');
+      const si = nodo('button', 'si', 'sí');
       const no = nodo('button', 'no', 'no');
       si.type = 'button';
       no.type = 'button';
@@ -388,157 +449,173 @@ function montarVotacion(contenedor, estado, acciones) {
       voto.append(si, no);
       fila.append(voto);
       refrescar();
-    } else {
-      fila.append(nodo('span', 'insignia gris', 'tuya'));
     }
     lista.append(fila);
   }
-
   actualizarEnviar();
 
-  const esperando = nodo('p', 'pista',
-    `Han votado ${juego.hanVotado.length} de ${estado.jugadores.length}.`);
-
-  if (juego.pausado) enviar.disabled = true;
-
-  const banner = bannerPausa();
-  banner.hidden = !juego.pausado;
+  const bannerP = bannerPausa();
+  bannerP.hidden = !juego.pausado;
   const controles = controlesAnfitrion(estado, acciones);
 
-  const hijos = [barra, banner, tarjeta(cabecera, explicacion, lista), enviar, esperando];
+  const votado = new Set(juego.hanVotado);
+  const panel = panelJugadores(estado, 'Jugadores', (j) => (votado.has(j.id)
+    ? nodo('span', 'insignia verde', 'ha votado')
+    : nodo('span', 'insignia gris', 'pendiente')));
+
+  const hijos = [tiempo.caja, bannerP, banner, tarjeta(explicacion, lista), enviar, panel];
 
   if (estado.soyAnfitrion) {
-    const cerrar = nodo('button', 'boton fantasma', 'Cerrar votacion y puntuar');
-    cerrar.type = 'button';
+    const cerrar = boton('boton fantasma', 'Cerrar votación y puntuar', () => {
+      acciones.enviar({ tipo: 'cerrarVotacion' });
+    });
     cerrar.disabled = juego.pausado;
-    cerrar.addEventListener('click', () => acciones.enviar({ tipo: 'cerrarVotacion' }));
     hijos.push(cerrar);
   }
   if (controles.caja) hijos.push(controles.caja);
 
   contenedor.replaceChildren(...hijos.filter(Boolean));
-  return { relojEl, relleno: null };
+  return { relojEl: tiempo.relojEl, relleno: tiempo.relleno };
 }
 
 // ---------------------------------------------------------------- resultados
 
 function montarResultados(contenedor, estado, acciones) {
   const juego = estado.juego;
-  // Si el anfitrion corta la partida a media ronda no hay resultados que
-  // ensenar: solo la clasificacion con lo acumulado hasta ese momento.
-  const resultados = juego.resultados ?? { ronda: juego.ronda, lineas: [], bonos: [] };
-  const hayDetalle = Boolean(juego.resultados);
+  // Si el anfitrión corta la partida a media ronda no hay resultados que
+  // enseñar: solo la clasificación con lo acumulado hasta ese momento.
+  const resultados = juego.resultados;
   const final = juego.fase === 'final';
+  const partes = [];
 
-  const cabecera = nodo('div', 'barra-juego');
-  cabecera.append(nodo('p', 'ronda', final ? 'Partida terminada' : `Resultado de la ronda ${resultados.ronda}`));
-  const partes = [cabecera];
+  const titulo = nodo('div', 'titulo-pantalla');
+  titulo.append(nodo('h1', null, final ? 'Partida terminada' : `Ronda ${resultados?.ronda ?? juego.ronda}`));
+  const quedan = juego.rondas - juego.ronda;
+  if (!final) titulo.append(nodo('p', 'pista', quedan === 1 ? 'Queda 1 ronda' : `Quedan ${quedan} rondas`));
+  partes.push(titulo);
 
   if (juego.cortada) {
-    partes.push(nodo('p', 'pista', 'El anfitrion ha terminado la partida antes de tiempo. La ronda a medias no cuenta.'));
+    partes.push(nodo('p', 'aviso',
+      'El anfitrión ha terminado la partida antes de tiempo. La ronda a medias no cuenta.'));
   }
 
-  if (final) {
-    partes.push(marcador(estado, 'Clasificacion final'));
+  // Marcador: puntos de esta ronda y total, ordenado de más a menos.
+  const orden = [...estado.jugadores].sort((a, b) => b.puntos - a.puntos);
+  const medallas = ['\u{1F947}', '\u{1F948}', '\u{1F949}'];
+  const tabla = nodo('ul', 'jugadores marcador');
+  orden.forEach((j, i) => {
+    const li = nodo('li', i === 0 && j.puntos > 0 ? 'primero' : '');
+    li.append(nodo('span', 'medalla', j.puntos > 0 && medallas[i] ? medallas[i] : `${i + 1}.º`));
+
+    const bloque = nodo('div', 'quien-bloque');
+    bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
+    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    li.append(bloque);
+
+    const ronda = resultados?.totalesRonda?.[j.id];
+    if (ronda != null) li.append(nodo('span', 'suma', `+${ronda}`));
+    li.append(nodo('span', 'total', String(j.puntos)));
+    tabla.append(li);
+  });
+
+  const cabeceraTabla = nodo('div', 'cabecera-marcador');
+  cabeceraTabla.append(nodo('h2', 'titulo-seccion', final ? 'Clasificación final' : 'Marcador'));
+  if (resultados) {
+    const cab = nodo('div', 'cabecera-columnas');
+    cab.append(nodo('span', 'suma', 'ronda'));
+    cab.append(nodo('span', 'total', 'total'));
+    cabeceraTabla.append(cab);
   }
+  partes.push(tarjeta(cabeceraTabla, tabla));
 
-  if (hayDetalle) partes.push(tarjeta(cuadriculaDe(juego).grid));
+  if (resultados) {
+    partes.push(tarjeta(cuadriculaDe(juego).grid));
 
-  const detalle = nodo('div');
-  for (const linea of resultados.lineas) {
-    const bloque = nodo('div', 'linea-resultado');
-    const cab = nodo('div', 'cabecera-linea');
-    cab.append(nodo('span', 'num', String(linea.lineaId + 1)));
-    cab.append(nodo('span', 'etiqueta-linea', linea.etiqueta));
-    const chips = nodo('div', 'chips');
-    for (const l of linea.letras) chips.append(nodo('span', 'chip', l));
-    cab.append(chips);
-    bloque.append(cab);
+    const detalle = nodo('div');
+    for (const linea of resultados.lineas) {
+      const bloque = nodo('div', 'linea-resultado');
 
-    const ordenadas = [...linea.entradas].sort((a, b) => (b.puntos ?? 0) - (a.puntos ?? 0));
-    for (const entrada of ordenadas) {
-      const fila = nodo('div', 'fila-palabra');
-      fila.append(nodo('span', 'quien', acciones.nombreDe(entrada.jugadorId)));
+      const cab = nodo('div', 'cabecera-linea');
+      cab.append(nodo('span', 'num', String(linea.lineaId + 1)));
+      cab.append(nodo('span', 'etiqueta-linea', linea.etiqueta));
+      const chips = nodo('div', 'chips');
+      for (const l of linea.letras) chips.append(nodo('span', 'chip', l));
+      cab.append(chips);
+      bloque.append(cab);
 
-      const cual = nodo('span', 'cual' + (entrada.puntos > 0 ? '' : ' invalida'),
-        entrada.palabra || '—');
-      if (entrada.motivo) cual.append(nodo('small', 'motivo', entrada.motivo));
-      fila.append(cual);
+      const ordenadas = [...linea.entradas].sort((a, b) => (b.puntos ?? 0) - (a.puntos ?? 0));
+      for (const entrada of ordenadas) {
+        const fila = nodo('div', 'fila-palabra');
+        fila.append(bolaPuntos(entrada.puntos));
 
-      if (entrada.coincide) fila.append(nodo('span', 'marca', 'coincide'));
-      fila.append(nodo('span', 'pts' + (entrada.puntos > 0 ? '' : ' cero'), `${entrada.puntos ?? 0}`));
-      bloque.append(fila);
+        const centro = nodo('div', 'palabra-bloque');
+        const linea1 = nodo('div', 'palabra-linea');
+        linea1.append(nodo('span', 'cual' + (entrada.puntos > 0 ? '' : ' invalida'),
+          entrada.palabra || '—'));
+        if (entrada.coincide) linea1.append(nodo('span', 'marca-coincide', 'repetida'));
+        centro.append(linea1);
+        centro.append(nodo('span', 'quien', acciones.nombreDe(entrada.jugadorId)
+          + (entrada.motivo ? ` · ${entrada.motivo}` : '')));
+        fila.append(centro);
+
+        bloque.append(fila);
+      }
+      detalle.append(bloque);
     }
-    detalle.append(bloque);
-  }
-  if (hayDetalle) partes.push(tarjeta(nodo('h2', 'titulo-seccion', 'Palabra a palabra'), detalle));
+    partes.push(tarjeta(nodo('h2', 'titulo-seccion', 'Palabra a palabra'), detalle, leyendaPuntos()));
 
-  if (!hayDetalle) {
-    // nada que detallar
-  } else if (resultados.bonos.length) {
-    const lista = nodo('div');
-    for (const bono of resultados.bonos) {
-      const fila = nodo('div', 'fila-palabra');
-      fila.append(nodo('span', 'quien', acciones.nombreDe(bono.jugadorId)));
-      fila.append(nodo('span', 'cual', `${bono.puesto}º en terminar`));
-      fila.append(nodo('span', 'pts', `+${bono.puntos}`));
-      lista.append(fila);
+    if (resultados.bonos.length) {
+      const lista = nodo('div');
+      for (const bono of resultados.bonos) {
+        const fila = nodo('div', 'fila-palabra');
+        fila.append(nodo('span', 'bola bola-bono', `+${bono.puntos}`));
+        const centro = nodo('div', 'palabra-bloque');
+        centro.append(nodo('div', 'palabra-linea', acciones.nombreDe(bono.jugadorId)));
+        centro.append(nodo('span', 'quien', `${bono.puesto}.º en terminar`));
+        fila.append(centro);
+        lista.append(fila);
+      }
+      partes.push(tarjeta(nodo('h2', 'titulo-seccion', 'Bono por terminar antes'), lista));
+    } else {
+      partes.push(nodo('p', 'pista',
+        'Nadie se ha llevado el bono: hay que pulsar «Ya he terminado» con las 6 palabras válidas.'));
     }
-    partes.push(tarjeta(nodo('h2', 'titulo-seccion', 'Bono por terminar antes'), lista));
-  } else {
-    partes.push(nodo('p', 'pista',
-      'Nadie se ha llevado el bono: hay que pulsar "Ya he terminado" con las 6 palabras validas.'));
   }
-
-  if (!final) partes.push(marcador(estado));
 
   if (estado.soyAnfitrion) {
-    if (final) {
-      const revancha = nodo('button', 'boton principal grande', 'Revancha');
-      revancha.type = 'button';
-      revancha.addEventListener('click', () => acciones.enviar({ tipo: 'revancha' }));
-      partes.push(revancha);
-    } else {
-      const siguiente = nodo('button', 'boton principal grande', 'Siguiente ronda');
-      siguiente.type = 'button';
-      siguiente.addEventListener('click', () => acciones.enviar({ tipo: 'siguienteRonda' }));
-      partes.push(siguiente);
-    }
-    const lobby = nodo('button', 'boton fantasma', 'Volver al lobby');
-    lobby.type = 'button';
-    lobby.addEventListener('click', () => acciones.volverAlLobby());
-    partes.push(lobby);
+    partes.push(final
+      ? boton('boton principal grande', 'Revancha', () => acciones.enviar({ tipo: 'revancha' }))
+      : boton('boton principal grande', 'Siguiente ronda', () => acciones.enviar({ tipo: 'siguienteRonda' })));
+    partes.push(boton('boton fantasma', 'Volver al lobby', () => acciones.volverAlLobby()));
   } else {
-    partes.push(nodo('p', 'pista', 'Esperando a que el anfitrion continue...'));
+    partes.push(nodo('p', 'pista', 'Esperando a que el anfitrión continúe...'));
   }
 
   contenedor.replaceChildren(...partes);
   return { relojEl: null, relleno: null };
 }
 
-// ------------------------------------------------------------------- publico
+// ------------------------------------------------------------------- público
 
 function pintar(contenedor, estado, acciones) {
   const juego = estado.juego;
   if (!juego) return;
 
   const clave = `${juego.fase}:${juego.ronda}`;
-  const mismaPantalla = montaje?.clave === clave;
 
   if (juego.fase === 'escribiendo') {
-    if (!mismaPantalla) {
+    if (montaje?.clave !== clave) {
       montaje = { clave, refs: montarEscribiendo(contenedor, estado, acciones) };
       votosLocales = {};
     }
     montaje.ultimoJuego = juego;
-    refrescarEscribiendo(montaje.refs, estado);
+    refrescarEscribiendo(montaje.refs, estado, acciones);
   } else if (juego.fase === 'votacion') {
     montaje = { clave, refs: montarVotacion(contenedor, estado, acciones), ultimoJuego: juego };
   } else {
     montaje = { clave, refs: montarResultados(contenedor, estado, acciones), ultimoJuego: juego };
   }
 
-  montaje.estado = estado;
   tic(acciones.ahoraServidor());
 }
 
@@ -550,7 +627,7 @@ function tic(ahora) {
   const fin = juego.fase === 'escribiendo' ? juego.finRonda : juego.finVotacion;
   if (!fin) { refs.relojEl.textContent = ''; return; }
 
-  // En pausa el reloj se congela en el instante en que se paro.
+  // En pausa el reloj se congela en el instante en que se paró.
   const momento = juego.pausado && juego.pausadoDesde ? juego.pausadoDesde : ahora;
   const restante = (fin - momento) / 1000;
   refs.relojEl.textContent = reloj(restante);
@@ -560,6 +637,7 @@ function tic(ahora) {
   if (refs.relleno) {
     const total = juego.fase === 'escribiendo' ? juego.duracion : 120;
     refs.relleno.style.width = `${Math.max(0, Math.min(100, (restante / total) * 100))}%`;
+    refs.relleno.classList.toggle('apremio', restante <= 15 && !juego.pausado);
   }
 }
 

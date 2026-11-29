@@ -80,9 +80,13 @@ function pintarLobby() {
   lista.replaceChildren(...estado.jugadores.map((j) => {
     const li = nodo('li', j.conectado ? '' : 'ausente');
     li.append(nodo('span', 'avatar', iniciales(j.nombre)));
-    li.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tu)' : '')));
-    if (j.esAnfitrion) li.append(nodo('span', 'insignia', 'anfitrion'));
-    if (!j.conectado) li.append(nodo('span', 'insignia gris', 'sin conexion'));
+
+    const bloque = nodo('div', 'quien-bloque');
+    bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
+    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    li.append(bloque);
+
+    if (!j.conectado) li.append(nodo('span', 'insignia gris', 'sin conexión'));
     return li;
   }));
 
@@ -91,7 +95,7 @@ function pintarLobby() {
     const boton = nodo('button', 'juego' + (juego.id === estado.juegoId ? ' elegido' : ''));
     boton.type = 'button';
     boton.disabled = !juego.disponible || !estado.soyAnfitrion;
-    boton.append(nodo('strong', null, juego.nombre + (juego.disponible ? '' : ' - proximamente')));
+    boton.append(nodo('strong', null, juego.nombre + (juego.disponible ? '' : ' · próximamente')));
     boton.append(nodo('small', null, juego.descripcion));
     boton.addEventListener('click', () => {
       configLocal = null;
@@ -109,7 +113,7 @@ function pintarLobby() {
   const empezar = $('#boton-empezar');
   empezar.disabled = !estado.soyAnfitrion || faltan > 0;
   empezar.textContent = !estado.soyAnfitrion
-    ? 'Esperando al anfitrion...'
+    ? 'Esperando al anfitrión...'
     : faltan > 0
       ? `Faltan ${faltan} jugador${faltan > 1 ? 'es' : ''}`
       : 'Empezar partida';
@@ -150,6 +154,10 @@ function pintarConfig() {
       fila.append(boton);
     }
     bloque.append(fila);
+
+    const ayuda = opcion.ayudas?.[configLocal[opcion.clave]];
+    if (ayuda) bloque.append(nodo('p', 'pista', ayuda));
+
     return bloque;
   }));
 }
@@ -238,7 +246,7 @@ function unirse() {
   if (!nombre) return;
   const codigo = $('#entrada-codigo').value.trim().toUpperCase();
   if (codigo.length < 4) {
-    avisar('#aviso-inicio', 'El codigo tiene 4 caracteres');
+    avisar('#aviso-inicio', 'El código tiene 4 caracteres');
     return;
   }
   socket.emit('sala:unirse', { codigo, nombre, jugadorId: almacen.jugadorId }, (r) => {

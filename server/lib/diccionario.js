@@ -15,12 +15,16 @@ let conjunto = new Set();
 let lista = [];
 let mascaras = new Int32Array(0);
 let cargado = false;
+// Las combinaciones de 3 letras se repiten mucho al repartir cuadriculas y
+// descartar una imposible cuesta un recorrido entero: se guardan resueltas.
+let combinaciones = new Map();
 
 export function cargarDiccionario() {
   cargado = false;
   conjunto = new Set();
   lista = [];
   mascaras = new Int32Array(0);
+  combinaciones = new Map();
 
   if (!fs.existsSync(RUTA_PALABRAS)) {
     console.log('[diccionario] no encontrado en', RUTA_PALABRAS);
@@ -57,9 +61,19 @@ export function existePalabra(palabra) {
 // Se usa para no repartir cuadriculas imposibles.
 export function hayPalabraCon(letras) {
   if (!cargado) return true;
+
+  const clave = [...letras].sort().join('');
+  const guardada = combinaciones.get(clave);
+  if (guardada !== undefined) return guardada;
+
   const necesaria = mascaraDe(letras.join(''));
+  let encontrada = false;
   for (let i = 0; i < lista.length; i++) {
-    if ((mascaras[i] & necesaria) === necesaria && contieneLetras(lista[i], letras)) return true;
+    if ((mascaras[i] & necesaria) === necesaria && contieneLetras(lista[i], letras)) {
+      encontrada = true;
+      break;
+    }
   }
-  return false;
+  combinaciones.set(clave, encontrada);
+  return encontrada;
 }

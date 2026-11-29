@@ -7,7 +7,9 @@ web no concreta. Todo lo que es decisión nuestra está marcado como **[casa]**.
 
 ## Cómo se juega
 
-1. Se reparten **9 letras al azar en una cuadrícula de 3 × 3**.
+1. Se reparten **9 consonantes al azar en una cuadrícula de 3 × 3**. Las
+   vocales no salen en la cuadrícula: las pone cada jugador al formar su
+   palabra.
 2. Todos los jugadores escriben a la vez, contra reloj, **6 palabras**: una por
    cada fila y una por cada columna.
 3. Cada palabra debe **contener las 3 letras** de su fila o columna.
@@ -43,19 +45,26 @@ La web oficial no detalla estos puntos, así que aquí se han resuelto así:
   tercero en pulsar *Ya he terminado*, y **solo si sus 6 palabras son válidas**.
   Quien pulsa con una palabra inválida se queda sin bono.
 - **[casa] Mínimo 3 letras por palabra.**
-- **[casa] Los 3 niveles de dificultad** de la caja no están descritos en la web.
-  Aquí regulan cuántas vocales y cuántas letras raras (`f g h j ñ v y z`) salen
-  en la cuadrícula:
+- **[casa] En la cuadrícula solo salen consonantes.** Con vocales de por medio
+  la partida se vuelve demasiado fácil, así que las vocales quedan libres para
+  que cada uno construya su palabra.
+- **[casa] Dos modos**, que elige el anfitrión, en lugar de los 3 niveles de
+  dificultad de la caja (que la web oficial no describe):
 
-  | Nivel | Vocales | Letras raras |
-  |---|---|---|
-  | Fácil | 4 o 5 | ninguna |
-  | Normal | 3 o 4 | como mucho 1 |
-  | Difícil | 2 o 3 | sin límite |
+  | Modo | Consonantes que pueden salir |
+  |---|---|
+  | Fácil | solo las corrientes: `s r n d l t c m p b` |
+  | Normal | todas: las anteriores más `f g h j ñ q v x y z` |
 
-- **[casa] La bolsa de letras** son 58 fichas, como la caja física, pero la
-  distribución exacta no es pública: se usa una proporcional al Scrabble español
-  (ver `server/games/tr3s/letras.js`).
+  En los dos casos las cantidades siguen la frecuencia de cada consonante en
+  castellano, para que no salgan cuadrículas absurdas. Ver
+  `server/games/tr3s/letras.js`.
+- **[casa] Nunca sale una cuadrícula imposible.** Al repartir se comprueba
+  contra el diccionario que las 6 líneas tengan al menos una palabra posible.
+- **[casa] Se puede cerrar con menos de 6 palabras.** Pulsar *Ya he terminado*
+  con 3 escritas es legítimo: las que falten valen 0. Lo único que no se
+  admite es cerrar con la pizarra en blanco. El bono por terminar antes sigue
+  exigiendo las 6 válidas.
 - **[casa] El tótem y las 6 fichas de número** de la caja física no se usan.
 
 ## Validación de palabras

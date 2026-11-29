@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11131a">
-<meta name="description" content="Plataforma para jugar a juegos de mesa cortos desde el movil: crea una sala, comparte el codigo y a jugar.">
+<meta name="description" content="Plataforma para jugar a juegos de mesa cortos desde el móvil: crea una sala, comparte el código y a jugar.">
 <title>Juegos de mesa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127922;</text></svg>">
 <link rel="stylesheet" href="/css/estilos.css">
@@ -17,23 +17,23 @@
   <section class="pantalla" id="pantalla-inicio" hidden>
     <header class="marca">
       <h1>Juegos<span>de mesa</span></h1>
-      <p class="lema">Crea una sala, pasa el codigo y a jugar desde el movil.</p>
+      <p class="lema">Crea una sala, pasa el código y a jugar desde el móvil.</p>
     </header>
 
     <div class="tarjeta">
       <label class="campo">
         <span>Tu nombre</span>
         <input id="entrada-nombre" type="text" maxlength="16" autocomplete="nickname"
-               placeholder="Como te llaman" enterkeyhint="done">
+               placeholder="Cómo te llaman" enterkeyhint="done">
       </label>
       <button class="boton principal grande" id="boton-crear">Crear una sala</button>
     </div>
 
-    <div class="separador"><span>o unete a una</span></div>
+    <div class="separador"><span>o únete a una</span></div>
 
     <div class="tarjeta">
       <label class="campo">
-        <span>Codigo de la sala</span>
+        <span>Código de la sala</span>
         <input id="entrada-codigo" class="codigo-entrada" type="text" maxlength="4"
                inputmode="text" autocapitalize="characters" autocomplete="off"
                spellcheck="false" placeholder="ABCD" enterkeyhint="go">
@@ -53,7 +53,7 @@
   <section class="pantalla" id="pantalla-lobby" hidden>
     <header class="cabecera-sala">
       <div>
-        <p class="etiqueta">Codigo de sala</p>
+        <p class="etiqueta">Código de sala</p>
         <p class="codigo-sala" id="texto-codigo">----</p>
       </div>
       <button class="boton pequeno" id="boton-compartir">Compartir</button>
@@ -87,7 +87,7 @@
     <div id="contenedor-juego"></div>
   </section>
 
-  <div class="desconectado" id="aviso-conexion" hidden>Sin conexion con el servidor. Reintentando...</div>
+  <div class="desconectado" id="aviso-conexion" hidden>Sin conexión con el servidor. Reintentando...</div>
 
 </div>
 

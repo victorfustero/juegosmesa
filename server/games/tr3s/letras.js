@@ -1,41 +1,36 @@
-// Bolsa de 58 fichas de letra (como la caja fisica de TR3S) y reparto de la
-// cuadricula 3x3. La distribucion exacta de la caja no es publica, asi que se
-// usa una adaptada al castellano, proporcional al Scrabble espanol.
+// Bolsa de letras y reparto de la cuadricula 3x3.
+//
+// En la cuadricula solo salen consonantes: las vocales las pone cada jugador
+// al formar su palabra. Hay dos modos que elige el anfitrion:
+//   facil  - solo las consonantes mas corrientes del castellano
+//   normal - todas las consonantes
+//
+// Las cantidades siguen de cerca la frecuencia de cada consonante en
+// castellano, para que no salgan cuadriculas raras.
 
 import { hayPalabraCon } from '../../lib/diccionario.js';
 
-const BOLSA_BASE = {
-  a: 6, b: 1, c: 3, d: 3, e: 6, f: 1, g: 1, h: 1, i: 4, j: 1,
-  l: 3, m: 2, n: 3, ñ: 1, o: 4, p: 2, r: 3, s: 4, t: 3, u: 3,
-  v: 1, y: 1, z: 1,
+const BOLSA_FACIL = {
+  s: 8, r: 8, n: 8, d: 6, l: 6, t: 6, c: 5, m: 4, p: 4, b: 3,
 };
 
-export const VOCALES = new Set(['a', 'e', 'i', 'o', 'u']);
-const RARAS = new Set(['f', 'g', 'h', 'j', 'ñ', 'v', 'y', 'z']);
-
-// Los 3 niveles de dificultad de la caja no estan descritos en la web oficial.
-// Aqui se interpretan como cuanta vocal y cuanta letra rara cae en la cuadricula.
-export const DIFICULTADES = {
-  facil:   { etiqueta: 'Facil',   vocalesMin: 4, vocalesMax: 5, rarasMax: 0 },
-  normal:  { etiqueta: 'Normal',  vocalesMin: 3, vocalesMax: 4, rarasMax: 1 },
-  dificil: { etiqueta: 'Dificil', vocalesMin: 2, vocalesMax: 3, rarasMax: 3 },
+const BOLSA_NORMAL = {
+  s: 7, r: 7, n: 7, d: 5, l: 5, t: 5, c: 4, m: 3, p: 3, b: 2,
+  g: 1, v: 1, y: 1, q: 1, h: 1, f: 1, z: 1, j: 1, 'ñ': 1, x: 1,
 };
 
-function bolsaCompleta() {
-  const fichas = [];
-  for (const [letra, cantidad] of Object.entries(BOLSA_BASE)) {
-    for (let i = 0; i < cantidad; i++) fichas.push(letra);
-  }
-  return fichas;
-}
-
-function barajar(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
-}
+export const MODOS = {
+  facil: {
+    etiqueta: 'Fácil',
+    descripcion: 'Solo las consonantes más corrientes',
+    bolsa: BOLSA_FACIL,
+  },
+  normal: {
+    etiqueta: 'Normal',
+    descripcion: 'Todas las consonantes, incluidas las raras',
+    bolsa: BOLSA_NORMAL,
+  },
+};
 
 export const LINEAS = [
   { id: 0, tipo: 'fila',    indice: 0, celdas: [0, 1, 2], etiqueta: 'Fila 1' },
@@ -50,31 +45,43 @@ export function letrasDeLinea(cuadricula, lineaId) {
   return LINEAS[lineaId].celdas.map((c) => cuadricula[c]);
 }
 
-function cumpleDificultad(cuadricula, dificultad) {
-  const reglas = DIFICULTADES[dificultad] ?? DIFICULTADES.normal;
-  const vocales = cuadricula.filter((l) => VOCALES.has(l)).length;
-  const raras = cuadricula.filter((l) => RARAS.has(l)).length;
-  if (vocales < reglas.vocalesMin || vocales > reglas.vocalesMax) return false;
-  if (raras > reglas.rarasMax) return false;
-  return true;
+function fichasDe(bolsa) {
+  const fichas = [];
+  for (const [letra, cantidad] of Object.entries(bolsa)) {
+    for (let i = 0; i < cantidad; i++) fichas.push(letra);
+  }
+  return fichas;
 }
 
-function todasLasLineasTienenSolucion(cuadricula) {
-  return LINEAS.every((linea) => hayPalabraCon(linea.celdas.map((c) => cuadricula[c])));
+function barajar(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
 }
 
-// Reparte 9 letras cumpliendo la dificultad y, si hay diccionario cargado,
-// comprobando que las 6 lineas tengan al menos una palabra posible.
-export function repartirCuadricula(dificultad = 'normal') {
-  let mejorIntento = null;
+function lineasConSolucion(cuadricula) {
+  return LINEAS.filter((linea) => hayPalabraCon(linea.celdas.map((c) => cuadricula[c]))).length;
+}
 
-  for (let intento = 0; intento < 300; intento++) {
-    const cuadricula = barajar(bolsaCompleta()).slice(0, 9);
-    if (!cumpleDificultad(cuadricula, dificultad)) continue;
-    mejorIntento ??= cuadricula;
-    if (todasLasLineasTienenSolucion(cuadricula)) return cuadricula;
+// Reparte 9 consonantes buscando que las 6 lineas tengan al menos una palabra
+// posible en el diccionario. Si no encuentra una cuadricula perfecta, se queda
+// con la que mas lineas resolvia.
+export function repartirCuadricula(modo = 'normal') {
+  const bolsa = (MODOS[modo] ?? MODOS.normal).bolsa;
+  let mejor = null;
+  let mejorResueltas = -1;
+
+  for (let intento = 0; intento < 80; intento++) {
+    const cuadricula = barajar(fichasDe(bolsa)).slice(0, 9);
+    const resueltas = lineasConSolucion(cuadricula);
+    if (resueltas === 6) return cuadricula;
+    if (resueltas > mejorResueltas) {
+      mejor = cuadricula;
+      mejorResueltas = resueltas;
+    }
   }
 
-  // Si no se encontro una perfecta, vale la primera que cumplia la dificultad.
-  return mejorIntento ?? barajar(bolsaCompleta()).slice(0, 9);
+  return mejor;
 }

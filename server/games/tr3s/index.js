@@ -9,7 +9,7 @@
 // terminar antes es 3/2/1 para los tres primeros y solo si sus 6 palabras son
 // validas, y la coincidencia se compara linea a linea.
 
-import { repartirCuadricula, letrasDeLinea, LINEAS, DIFICULTADES } from './letras.js';
+import { repartirCuadricula, letrasDeLinea, LINEAS, MODOS } from './letras.js';
 import { hayDiccionario, existePalabra } from '../../lib/diccionario.js';
 import { normalizar, contieneLetras, letrasEnOrden } from '../../lib/texto.js';
 
@@ -25,7 +25,7 @@ function nuevaRonda(estado) {
   estado.pausado = false;
   estado.pausadoDesde = null;
   estado.cortada = false;
-  estado.cuadricula = repartirCuadricula(estado.config.dificultad);
+  estado.cuadricula = repartirCuadricula(estado.config.modo);
   estado.inicioRonda = Date.now();
   estado.finRonda = estado.inicioRonda + estado.config.duracion * 1000;
   estado.siguienteOrdenFin = 1;
@@ -216,22 +216,23 @@ function cerrarVotacion(estado, api) {
 const tr3s = {
   id: 'tr3s',
   nombre: 'TR3S',
-  descripcion: 'Escribe 6 palabras que lleven las 3 letras de cada fila y de cada columna antes de que se acabe el tiempo.',
+  descripcion: 'Nueve consonantes en una cuadrícula. Escribe 6 palabras, una por cada fila y cada columna, antes de que se acabe el tiempo.',
   minJugadores: 1,
   maxJugadores: 8,
   disponible: true,
 
-  configPorDefecto: { rondas: 3, duracion: 120, dificultad: 'normal', bonus: [3, 2, 1] },
+  configPorDefecto: { rondas: 3, duracion: 120, modo: 'facil', bonus: [3, 2, 1] },
 
   opcionesConfig: [
     { clave: 'rondas', etiqueta: 'Rondas', tipo: 'numero', min: 1, max: 10 },
     { clave: 'duracion', etiqueta: 'Segundos por ronda', tipo: 'opciones', valores: DURACIONES },
     {
-      clave: 'dificultad',
-      etiqueta: 'Dificultad',
+      clave: 'modo',
+      etiqueta: 'Consonantes',
       tipo: 'opciones',
-      valores: Object.keys(DIFICULTADES),
-      etiquetas: Object.fromEntries(Object.entries(DIFICULTADES).map(([k, v]) => [k, v.etiqueta])),
+      valores: Object.keys(MODOS),
+      etiquetas: Object.fromEntries(Object.entries(MODOS).map(([k, v]) => [k, v.etiqueta])),
+      ayudas: Object.fromEntries(Object.entries(MODOS).map(([k, v]) => [k, v.descripcion])),
     },
   ],
 
@@ -239,8 +240,9 @@ const tr3s = {
     const base = { ...tr3s.configPorDefecto, ...config };
     base.rondas = Math.min(10, Math.max(1, Math.round(Number(base.rondas) || 3)));
     base.duracion = DURACIONES.includes(Number(base.duracion)) ? Number(base.duracion) : 120;
-    base.dificultad = DIFICULTADES[base.dificultad] ? base.dificultad : 'normal';
+    base.modo = MODOS[base.modo] ? base.modo : 'facil';
     base.bonus = [3, 2, 1];
+    delete base.dificultad; // nombre viejo, antes de que la cuadricula fuese solo consonantes
     return base;
   },
 
@@ -322,7 +324,9 @@ const tr3s = {
         if (estado.fase !== 'escribiendo') return;
         const respuesta = aseguraRespuesta(estado, jugadorId);
         if (respuesta.terminado) return;
-        if (respuesta.palabras.some((p) => !normalizar(p))) return; // hacen falta las 6
+        // Se puede cerrar con menos de 6 palabras, pero no con la pizarra en
+        // blanco. El bono por terminar antes si exige las 6 validas.
+        if (!respuesta.palabras.some((p) => normalizar(p).length >= 3)) return;
         respuesta.terminado = true;
         respuesta.ordenFin = estado.siguienteOrdenFin++;
 
@@ -394,7 +398,7 @@ const tr3s = {
       fase: estado.fase,
       ronda: estado.ronda,
       rondas: estado.config.rondas,
-      dificultad: estado.config.dificultad,
+      modo: estado.config.modo,
       cuadricula: estado.cuadricula,
       lineas: LINEAS.map((l) => ({
         id: l.id,
