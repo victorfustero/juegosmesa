@@ -16,13 +16,13 @@
 // api = { jugadores(), esAnfitrion(id) }
 
 import tr3s from './tr3s/index.js';
+import mentevacuna from './mentevacuna/index.js';
 
-const JUEGOS = [tr3s];
+const JUEGOS = [tr3s, mentevacuna];
 
 // Juegos previstos que todavia no estan implementados. Aparecen en el lobby
 // en gris para que se vea por donde va la cosa.
 export const PROXIMAMENTE = [
-  { id: 'mentevacuna', nombre: 'Mente Vacuna', descripcion: 'Responde a la pregunta igual que la mayoría del grupo.' },
   { id: 'unanimo', nombre: 'Unánimo', descripcion: 'Escribe palabras relacionadas con un tema y puntúa por coincidir.' },
 ];
 

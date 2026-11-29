@@ -4,7 +4,7 @@
 // linea. 1 punto si las lleva desordenadas, 2 si respetan el orden y 3 si
 // respetan el orden y ademas otro jugador ha escrito esa misma palabra.
 //
-// Lo que la web oficial no concreta y aqui se ha decidido (ver REGLAS.md):
+// Lo que la web oficial no concreta y aqui se ha decidido (ver REGLAS-TR3S.md):
 // las 3 letras cuentan como subsecuencia (pueden ir separadas), el bono por
 // terminar antes es 3/2/1 para los tres primeros y solo si sus 6 palabras son
 // validas, y la coincidencia se compara linea a linea.

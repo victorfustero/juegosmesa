@@ -1,8 +1,9 @@
 // Cliente de la plataforma: identidad, salas, lobby y reparto a cada juego.
 
 import tr3s from './juegos/tr3s.js';
+import mentevacuna from './juegos/mentevacuna.js';
 
-const RENDERIZADORES = { tr3s };
+const RENDERIZADORES = { tr3s, mentevacuna };
 
 const $ = (sel) => document.querySelector(sel);
 const socket = io({ transports: ['websocket', 'polling'] });
@@ -167,6 +168,9 @@ function pintarConfig() {
 const acciones = {
   enviar(accion) { socket.emit('juego:accion', accion); },
   volverAlLobby() { socket.emit('partida:lobby'); },
+  // Para cuando un juego cambia algo que solo vive en el móvil y necesita
+  // volver a dibujarse sin esperar al servidor.
+  repintar() { pintar(); },
   ahoraServidor,
   nombreDe,
 };

@@ -2,6 +2,11 @@
 // pulsaciones. La comprobación de letras que se ve mientras escribes es una
 // copia local para dar respuesta al instante: la que cuenta es la del servidor.
 
+import {
+  nodo, tarjeta, boton, bola, leyenda, cabeceraTiempo, panelJugadores,
+  bannerPausa, controlesAnfitrion, pintarReloj,
+} from '../ui.js';
+
 const MARCA_ENYE = '\u0001';
 
 function normalizar(texto) {
@@ -33,31 +38,6 @@ function letrasEnOrden(palabra, letras) {
   return false;
 }
 
-function nodo(etiqueta, clase, texto) {
-  const el = document.createElement(etiqueta);
-  if (clase) el.className = clase;
-  if (texto != null) el.textContent = texto;
-  return el;
-}
-
-function tarjeta(...hijos) {
-  const el = nodo('div', 'tarjeta');
-  el.append(...hijos.filter(Boolean));
-  return el;
-}
-
-function boton(clase, texto, alPulsar) {
-  const b = nodo('button', clase, texto);
-  b.type = 'button';
-  if (alPulsar) b.addEventListener('click', alPulsar);
-  return b;
-}
-
-function reloj(segundos) {
-  const s = Math.max(0, Math.ceil(segundos));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
 // --------------------------------------------------------------- estado local
 
 let montaje = null;     // { clave, refs, ultimoJuego }
@@ -69,46 +49,6 @@ function reiniciar() {
 }
 
 // ------------------------------------------------------------------- comunes
-
-// Cabecera con la ronda y el cronómetro grande.
-function cabeceraTiempo(juego) {
-  const caja = nodo('div', 'tarjeta cabecera-tiempo');
-
-  const fila = nodo('div', 'fila-tiempo');
-  fila.append(nodo('p', 'ronda', `Ronda ${juego.ronda} de ${juego.rondas}`));
-  const relojEl = nodo('p', 'reloj', '');
-  fila.append(relojEl);
-  caja.append(fila);
-
-  const progreso = nodo('div', 'progreso');
-  const relleno = nodo('div');
-  progreso.append(relleno);
-  caja.append(progreso);
-
-  return { caja, relojEl, relleno };
-}
-
-// Lista de jugadores con su nombre y si es anfitrión o invitado.
-// `insignia` devuelve el nodo de estado que va a la derecha de cada uno.
-function panelJugadores(estado, titulo, insignia) {
-  const lista = nodo('ul', 'jugadores');
-  for (const j of estado.jugadores) {
-    const li = nodo('li', j.conectado ? '' : 'ausente');
-    li.append(nodo('span', 'avatar', (j.nombre ?? '?').charAt(0)));
-
-    const bloque = nodo('div', 'quien-bloque');
-    bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
-    li.append(bloque);
-
-    if (!j.conectado) li.append(nodo('span', 'insignia gris', 'sin conexión'));
-    const extra = insignia?.(j);
-    if (extra) li.append(extra);
-
-    lista.append(li);
-  }
-  return tarjeta(nodo('h2', 'titulo-seccion', titulo), lista);
-}
 
 // Cuadrícula con los números de línea alrededor, como en el juego de mesa:
 // 1-2-3 a la izquierda de cada fila y 4-5-6 encima de cada columna.
@@ -142,18 +82,7 @@ function cuadriculaDe(juego) {
 
 function bolaPuntos(puntos) {
   const valor = Number(puntos) || 0;
-  return nodo('span', `bola bola-${valor}`, String(valor));
-}
-
-function leyenda(filas) {
-  const caja = nodo('div', 'leyenda');
-  for (const [etiqueta, texto, clase] of filas) {
-    const fila = nodo('div', 'leyenda-fila');
-    fila.append(nodo('span', `bola ${clase}`, String(etiqueta)));
-    fila.append(nodo('span', null, texto));
-    caja.append(fila);
-  }
-  return caja;
+  return bola(valor, `bola-${valor}`);
 }
 
 // La puntuación, a la vista mientras se escribe.
@@ -175,42 +104,13 @@ function leyendaResultados() {
   ]);
 }
 
-// Botonera que solo ve el anfitrión: parar el reloj o cortar la partida.
-function controlesAnfitrion(estado, acciones) {
-  if (!estado.soyAnfitrion) return { caja: null, pausa: null };
-
-  const caja = nodo('div', 'controles-anfitrion');
-
-  const pausa = boton('boton pequeno', estado.juego.pausado ? 'Reanudar' : 'Pausa', () => {
-    acciones.enviar({ tipo: montaje?.ultimoJuego?.pausado ? 'reanudar' : 'pausa' });
-  });
-
-  let armado = false;
-  let aviso = null;
-  const fin = boton('boton pequeno peligro', 'Terminar partida', () => {
-    if (!armado) {
-      armado = true;
-      fin.textContent = 'Pulsa otra vez';
-      aviso = setTimeout(() => { armado = false; fin.textContent = 'Terminar partida'; }, 4000);
-      return;
-    }
-    clearTimeout(aviso);
-    acciones.enviar({ tipo: 'terminarPartida' });
-  });
-
-  caja.append(pausa, fin);
-  return { caja, pausa };
-}
-
-function bannerPausa() {
-  return nodo('div', 'banner banner-pausa', 'Partida en pausa');
-}
+const juegoAhora = () => montaje?.ultimoJuego;
 
 // --------------------------------------------------------------- escribiendo
 
 function montarEscribiendo(contenedor, estado, acciones) {
   const juego = estado.juego;
-  const tiempo = cabeceraTiempo(juego);
+  const tiempo = cabeceraTiempo(`Ronda ${juego.ronda} de ${juego.rondas}`);
   const { grid, celdas, marcas } = cuadriculaDe(juego);
 
   const apagarResaltado = () => {
@@ -316,7 +216,7 @@ function montarEscribiendo(contenedor, estado, acciones) {
   const puntuacion = leyendaPartida(juego.bonus?.[0] ?? 2);
 
   const banner = bannerPausa();
-  const controles = controlesAnfitrion(estado, acciones);
+  const controles = controlesAnfitrion(estado, acciones, juegoAhora);
   const panel = nodo('div');
 
   contenedor.replaceChildren(
@@ -412,7 +312,7 @@ function refrescarEscribiendo(refs, estado, acciones) {
 
 function montarVotacion(contenedor, estado, acciones) {
   const juego = estado.juego;
-  const tiempo = cabeceraTiempo(juego);
+  const tiempo = cabeceraTiempo(`Ronda ${juego.ronda} de ${juego.rondas}`);
 
   const cuantas = juego.dudosas.length;
   const varias = cuantas !== 1;
@@ -480,7 +380,7 @@ function montarVotacion(contenedor, estado, acciones) {
 
   const bannerP = bannerPausa();
   bannerP.hidden = !juego.pausado;
-  const controles = controlesAnfitrion(estado, acciones);
+  const controles = controlesAnfitrion(estado, acciones, juegoAhora);
 
   const votado = new Set(juego.hanVotado);
   const panel = panelJugadores(estado, 'Jugadores', (j) => (votado.has(j.id)
@@ -626,9 +526,12 @@ function pintar(contenedor, estado, acciones) {
   if (!juego) return;
 
   const clave = `${juego.fase}:${juego.ronda}`;
+  // isConnected: si se ha cambiado de juego, el DOM montado ya no está en la
+  // página aunque la clave coincida, y hay que volver a montarlo.
+  const vigente = montaje?.clave === clave && montaje.refs.entradas?.[0]?.input?.isConnected;
 
   if (juego.fase === 'escribiendo') {
-    if (montaje?.clave !== clave) {
+    if (!vigente) {
       montaje = { clave, refs: montarEscribiendo(contenedor, estado, acciones) };
       votosLocales = {};
     }
@@ -648,21 +551,14 @@ function tic(ahora) {
   const juego = montaje?.ultimoJuego;
   if (!refs?.relojEl || !juego) return;
 
-  const fin = juego.fase === 'escribiendo' ? juego.finRonda : juego.finVotacion;
-  if (!fin) { refs.relojEl.textContent = ''; return; }
-
-  // En pausa el reloj se congela en el instante en que se paró.
-  const momento = juego.pausado && juego.pausadoDesde ? juego.pausadoDesde : ahora;
-  const restante = (fin - momento) / 1000;
-  refs.relojEl.textContent = reloj(restante);
-  refs.relojEl.classList.toggle('apremio', restante <= 15 && !juego.pausado);
-  refs.relojEl.classList.toggle('parado', Boolean(juego.pausado));
-
-  if (refs.relleno) {
-    const total = juego.fase === 'escribiendo' ? juego.duracion : 120;
-    refs.relleno.style.width = `${Math.max(0, Math.min(100, (restante / total) * 100))}%`;
-    refs.relleno.classList.toggle('apremio', restante <= 15 && !juego.pausado);
-  }
+  const escribiendo = juego.fase === 'escribiendo';
+  pintarReloj(
+    refs,
+    juego,
+    ahora,
+    escribiendo ? juego.finRonda : juego.finVotacion,
+    escribiendo ? juego.duracion : 120,
+  );
 }
 
 export default { pintar, tic, reiniciar };

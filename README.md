@@ -4,8 +4,10 @@ Plataforma para jugar a juegos de mesa cortos desde el móvil. Uno crea una
 **sala**, pasa el código de 4 caracteres y el resto se une. Todo pasa en el
 navegador: no hay que instalar nada.
 
-Primer juego: **TR3S**. Las reglas tal y como están implementadas están en
-[REGLAS.md](REGLAS.md).
+Juegos disponibles:
+
+- **TR3S** — [reglas](REGLAS-TR3S.md)
+- **Mente Vacuna** — [reglas](REGLAS-MENTEVACUNA.md)
 
 ## Arrancar
 
@@ -57,7 +59,9 @@ public/
   index.html            las tres pantallas: inicio, lobby y juego
   css/estilos.css
   js/app.js             identidad, salas, lobby
+  js/ui.js              piezas de interfaz comunes a todos los juegos
   js/juegos/tr3s.js     pantallas de TR3S
+  js/juegos/mentevacuna.js  pantallas de Mente Vacuna
 scripts/
   descargar-diccionario.mjs
 ```
@@ -84,12 +88,14 @@ Cada juego es un módulo con una interfaz fija. El esqueleto está documentado e
 2. Añádelo a la lista `JUEGOS` de `server/games/registro.js` y quítalo de
    `PROXIMAMENTE`.
 3. Crea `public/js/juegos/tujuego.js` con `pintar`, `tic` y `reiniciar`, y
-   regístralo en `RENDERIZADORES` dentro de `public/js/app.js`.
+   regístralo en `RENDERIZADORES` dentro de `public/js/app.js`. Las tarjetas,
+   los botones, la cabecera con el cronómetro y la lista de jugadores salen de
+   `public/js/ui.js`.
 
 El lobby, las salas, la reconexión, el marcador y los ajustes ya te los da la
 plataforma: el módulo solo se ocupa de su juego.
 
-Pendientes y previstos: **Mente Vacuna** y **Unánimo**.
+Pendientes y previstos: **Interferencias** y **Unánimo**.
 
 ## Publicarlo en internet
 

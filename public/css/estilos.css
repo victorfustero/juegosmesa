@@ -547,6 +547,72 @@ li.ausente { opacity: 0.5; }
   font-weight: 650;
 }
 
+/* ----------------------------------------------------------- Mente Vacuna */
+
+.pregunta { text-align: center; padding: 20px 18px; }
+.pregunta .etiqueta { margin-bottom: 10px; }
+.pregunta h1 {
+  font-size: 1.45rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.grupos { display: flex; flex-direction: column; gap: 9px; }
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--borde);
+  background: var(--fondo-alto);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.grupo:disabled { cursor: default; }
+.grupo.uniendo { border-color: var(--acento); background: rgba(255, 201, 77, 0.12); }
+.grupo.mayoria { border-left-color: var(--exito); background: rgba(95, 211, 160, 0.09); }
+.grupo-cabecera { display: flex; align-items: center; gap: 9px; }
+.grupo-cabecera strong { flex: 1; font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
+.grupo .cuenta {
+  flex: 0 0 auto;
+  min-width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--tarjeta-alta);
+  color: var(--texto-suave);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.grupo.mayoria .cuenta { background: rgba(95, 211, 160, 0.25); color: var(--exito); }
+.grupo-miembros { display: flex; flex-wrap: wrap; gap: 5px; }
+.quien-chip {
+  font-size: 0.78rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--tarjeta-alta);
+  color: var(--texto-suave);
+}
+
+.banner-vaca {
+  color: #ff9ecb;
+  background: rgba(255, 158, 203, 0.12);
+  border-color: rgba(255, 158, 203, 0.4);
+}
+.banner-ganador {
+  color: var(--acento);
+  background: rgba(255, 201, 77, 0.14);
+  border-color: rgba(255, 201, 77, 0.45);
+}
+.banner-ganador span { font-size: 1.35rem; font-weight: 800; }
+
 /* ---------------------------------------------------------------- votacion */
 
 .dudosa {
