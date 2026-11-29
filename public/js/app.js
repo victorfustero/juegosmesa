@@ -93,6 +93,74 @@ function cerrarReglas() {
   document.body.classList.remove('con-hoja');
 }
 
+// ------------------------------------------------------------ salir de la sala
+
+// Antes de dejar la sala se le dice al que se va como queda: si los demas
+// pueden seguir jugando o si les corta la partida.
+function comoQuedaLaSala() {
+  const juego = catalogo.find((j) => j.id === estado?.juegoId);
+  const quedan = Math.max(0, (estado?.jugadores.length ?? 1) - 1);
+  const enPartida = estado?.fase === 'jugando' && estado.juego?.fase !== 'final';
+  const minimo = juego?.minJugadores ?? 0;
+
+  if (enPartida && quedan < minimo) {
+    return {
+      grave: `Si te vas se quedan ${quedan} y ${juego.nombre} necesita ${minimo}: `
+        + 'la partida se corta y les fastidias el juego a todos.',
+      pista: 'Si puedes, espera a que acabe la partida y sales luego.',
+    };
+  }
+  if (enPartida) {
+    return {
+      grave: null,
+      pista: `La partida sigue sin ti con los ${quedan} que quedan, y les avisamos de que te has ido. `
+        + 'Puedes volver a entrar con el código, pero te perderás lo que pase mientras.',
+    };
+  }
+  return {
+    grave: null,
+    pista: 'Si quieres seguir jugando con los mismos, quédate en la sala: el anfitrión puede '
+      + 'proponer otro juego y no hace falta que vuelvas a entrar. Al salir, la dejas del todo.',
+  };
+}
+
+function abrirSalida() {
+  if (!estado) return;
+  const { grave, pista } = comoQuedaLaSala();
+  $('#codigo-salir').textContent = estado.codigo;
+  $('#aviso-salir').textContent = grave ?? '';
+  $('#aviso-salir').hidden = !grave;
+  $('#pista-salir').textContent = pista;
+  $('#hoja-salir').hidden = false;
+  $('#hoja-salir').scrollTop = 0;
+  document.body.classList.add('con-hoja');
+}
+
+function cerrarSalida() {
+  $('#hoja-salir').hidden = true;
+  document.body.classList.remove('con-hoja');
+}
+
+const hojaAbierta = () => !$('#hoja-reglas').hidden || !$('#hoja-salir').hidden;
+
+// El recado de la sala ("tal se ha ido") sale un rato y se va solo.
+let recadoVisto = 0;
+let recadoReloj = null;
+
+function pintarRecado() {
+  const recado = estado?.aviso;
+  const caja = $('#recado-sala');
+  if (!recado || recado.id === recadoVisto) return;
+  recadoVisto = recado.id;
+  // Al recargar la pagina no se vuelven a enseñar los recados viejos.
+  if (ahoraServidor() - recado.cuando > 20000) return;
+
+  caja.textContent = recado.texto;
+  caja.hidden = false;
+  clearTimeout(recadoReloj);
+  recadoReloj = setTimeout(() => { caja.hidden = true; }, 10000);
+}
+
 function botonReglas(juego) {
   const b = nodo('button', 'boton-reglas', 'Reglas');
   b.type = 'button';
@@ -112,6 +180,8 @@ function mostrarPantalla(cual) {
 function pintar() {
   if (!estado) {
     mostrarPantalla('inicio');
+    $('#boton-dudas').hidden = true;
+    $('#boton-puerta').hidden = true;
     return;
   }
   if (estado.fase === 'lobby') {
@@ -121,9 +191,13 @@ function pintar() {
     mostrarPantalla('juego');
     pintarJuego();
   }
-  // Las dudas de reglas salen jugando, no en el lobby.
+  // Las dudas de reglas salen jugando, no en el lobby. Lo de salir de la sala
+  // tambien, que en el lobby ya hay su boton abajo.
   $('#boton-dudas').hidden = estado.fase === 'lobby'
     || !catalogo.find((j) => j.id === estado.juegoId)?.reglas;
+  $('#boton-puerta').hidden = estado.fase === 'lobby';
+
+  pintarRecado();
 }
 
 // -------------------------------------------------------------------- lobby
@@ -256,7 +330,10 @@ socket.on('estado', (nuevo) => {
   estado = nuevo;
   almacen.codigo = nuevo.codigo;
   almacen.jugadorId = nuevo.yo;
-  if (cambioDeSala) RENDERIZADORES[nuevo.juegoId]?.reiniciar?.();
+  if (cambioDeSala) {
+    RENDERIZADORES[nuevo.juegoId]?.reiniciar?.();
+    recadoVisto = nuevo.aviso?.id ?? 0; // los recados de otra sala no son cosa nuestra
+  }
   pintar();
 });
 
@@ -334,13 +411,25 @@ $('#boton-dudas').addEventListener('click', () => {
 });
 $('#boton-cerrar-reglas').addEventListener('click', cerrarReglas);
 $('#boton-cerrar-reglas-pie').addEventListener('click', cerrarReglas);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && reglasDe) cerrarReglas(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !hojaAbierta()) return;
+  cerrarReglas();
+  cerrarSalida();
+});
 
-$('#boton-salir').addEventListener('click', () => {
+$('#boton-salir').addEventListener('click', abrirSalida);
+$('#boton-puerta').addEventListener('click', abrirSalida);
+$('#boton-cerrar-salir').addEventListener('click', cerrarSalida);
+$('#boton-quedarme').addEventListener('click', cerrarSalida);
+
+$('#boton-confirmar-salir').addEventListener('click', () => {
+  const codigo = estado?.codigo;
   socket.emit('sala:salir', {}, () => {
+    cerrarSalida();
     almacen.codigo = null;
     estado = null;
     pintar();
+    if (codigo) avisar('#aviso-inicio', `Has salido de la sala ${codigo}.`);
   });
 });
 

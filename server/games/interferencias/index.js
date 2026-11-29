@@ -270,6 +270,15 @@ const interferencias = {
     }
   },
 
+  // Si el que se va era el que faltaba por entregar, se cierra el paso con lo
+  // que hay en vez de dejar a la sala esperando a que venza el reloj.
+  alSalirJugador(estado, jugadorId, api) {
+    if (estado.fase !== 'turno') return;
+    const faltan = api.jugadoresConectados()
+      .filter((j) => cadenaDe(estado, j.id) >= 0 && !estado.entregas[j.id]?.listo);
+    if (faltan.length === 0) cerrarPaso(estado, api);
+  },
+
   estadoPublico(estado, jugadorId, jugadores) {
     const nombres = Object.fromEntries(jugadores.map((j) => [j.id, j.nombre]));
     const base = {

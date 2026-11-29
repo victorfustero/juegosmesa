@@ -363,6 +363,7 @@ const DESENLACES = {
   fallo: { clase: 'banner-fallo', titulo: '❌ Carta fallada' },
   pasa: { clase: 'banner-neutro', titulo: '➡️ Carta pasada' },
   mudas: { clase: 'banner-neutro', titulo: '\u{1F910} Sin ninguna pista' },
+  ido: { clase: 'banner-neutro', titulo: '\u{1F6AA} Se ha ido quien adivinaba' },
 };
 
 function queSeHaHecho(r, acciones) {
@@ -370,6 +371,7 @@ function queSeHaHecho(r, acciones) {
   if (r.resultado === 'acierto') return `${quien} dijo «${r.intento}» y era eso.`;
   if (r.resultado === 'fallo') return `${quien} dijo «${r.intento || 'nada'}» y no valía, así que se va otra carta del mazo.`;
   if (r.resultado === 'pasa') return `${quien} no lo ha visto y ha pasado. Al menos no cuesta otra carta.`;
+  if (r.resultado === 'ido') return 'Quien tenía que adivinar ha abandonado la sala, así que esta carta se queda sin resolver.';
   if (!r.pistas.length) return `Nadie ha escrito ninguna pista, así que ${quien} se queda sin nada.`;
   return `Las pistas se tachaban todas entre ellas, así que a ${quien} no le ha llegado ninguna.`;
 }

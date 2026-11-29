@@ -391,6 +391,26 @@ const tr3s = {
     }
   },
 
+  // Si se va alguien a quien estabamos esperando, se cierra la fase con los
+  // que quedan en vez de quedarse la sala mirando el reloj.
+  alSalirJugador(estado, jugadorId, api) {
+    if (estado.fase === 'escribiendo') {
+      const quedan = api.jugadoresConectados();
+      if (quedan.length && quedan.every((j) => estado.respuestas[j.id]?.terminado)) {
+        cerrarEscritura(estado, api);
+      }
+      return;
+    }
+    if (estado.fase === 'votacion') {
+      delete estado.votos[jugadorId];
+      const pendientes = api.jugadoresConectados().filter((j) => {
+        if (estado.votos[j.id]) return false;
+        return estado.dudosas.some((d) => !d.autores.includes(j.id));
+      });
+      if (pendientes.length === 0) cerrarVotacion(estado, api);
+    }
+  },
+
   alEntrarJugador(estado, jugadorId) {
     estado.puntos[jugadorId] ??= 0;
     if (estado.fase === 'escribiendo') aseguraRespuesta(estado, jugadorId);

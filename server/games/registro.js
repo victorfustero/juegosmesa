@@ -11,10 +11,17 @@
 //   vencimiento(estado) -> timestamp | null
 //   estadoPublico(estado, jugadorId, jugadores)
 //   alEntrarJugador(estado, jugadorId)   [opcional]
+//   alSalirJugador(estado, jugadorId, api)   [opcional]
 //   puntuaciones(estado) -> { jugadorId: puntos }
 //   reglas            [opcional] fichero markdown con las reglas del juego
 //
-// api = { jugadores(), esAnfitrion(id) }
+// api = { jugadores(), jugadoresConectados(), esAnfitrion(id) }
+//
+// Dos cosas que da por supuestas la sala:
+//   - el estado tiene una `fase`, y vale 'final' cuando la partida ha
+//     terminado (la sala lo mira para no cortar una partida ya acabada);
+//   - alSalirJugador se llama cuando alguien abandona la sala a mitad de
+//     partida, para que el juego siga sin el en vez de quedarse esperandole.
 
 import tr3s from './tr3s/index.js';
 import mentevacuna from './mentevacuna/index.js';

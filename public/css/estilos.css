@@ -1134,3 +1134,49 @@ body.con-hoja { overflow: hidden; }
   background: var(--fondo-alto);
   border-color: var(--borde);
 }
+
+/* --- salir de la sala y recados para los que se quedan ------------------ */
+
+/* Mismo aire que el boton de dudas, pero al otro lado y con la palabra, que
+   una puerta dibujada no la entiende nadie. */
+.boton-puerta {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 40;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta-alta);
+  color: var(--texto-suave);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.75;
+  box-shadow: var(--sombra);
+}
+.boton-puerta:active { transform: translateY(1px); opacity: 1; }
+
+/* Abajo y por encima de los botones flotantes: arriba taparia el reloj de la
+   partida, que es justo lo que hay que estar mirando. */
+.recado {
+  position: fixed;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tarjeta-alta);
+  border: 1px solid rgba(255, 201, 77, 0.45);
+  color: var(--texto);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: var(--sombra);
+}

@@ -88,6 +88,25 @@
   </section>
 
   <button class="boton-dudas" id="boton-dudas" hidden title="Ver las reglas">?</button>
+  <button class="boton-puerta" id="boton-puerta" hidden title="Salir de la sala">Salir</button>
+
+  <!-- Recado para los que se quedan: quien se ha ido y como queda la cosa. -->
+  <p class="recado" id="recado-sala" hidden></p>
+
+  <!-- ------------------------------------------------------- salir de la sala -->
+  <div class="hoja" id="hoja-salir" hidden>
+    <header class="hoja-cabecera">
+      <div>
+        <p class="etiqueta">Sala <span id="codigo-salir"></span></p>
+        <p class="hoja-titulo">Salir de la sala</p>
+      </div>
+      <button class="boton pequeno" id="boton-cerrar-salir">Cerrar</button>
+    </header>
+    <p class="aviso" id="aviso-salir" hidden></p>
+    <p class="pista" id="pista-salir"></p>
+    <button class="boton grande peligro" id="boton-confirmar-salir">Sí, salir de la sala</button>
+    <button class="boton principal grande" id="boton-quedarme">Me quedo</button>
+  </div>
 
   <!-- -------------------------------------------------------------- reglas -->
   <div class="hoja" id="hoja-reglas" hidden>

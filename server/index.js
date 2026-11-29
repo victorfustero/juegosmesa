@@ -93,16 +93,19 @@ io.on('connection', (socket) => {
     }
   });
 
+  // Irse de la sala por su propio pie. Los demas se quedan jugando si quedan
+  // bastantes, y en cualquier caso se les avisa de quien se ha ido.
   socket.on('sala:salir', (_datos, cb) => {
     const sala = salaActual();
+    let salida = null;
     if (sala && socket.data.jugadorId) {
-      sala.quitarJugador(socket.data.jugadorId);
+      salida = sala.sacarJugador(socket.data.jugadorId);
       socket.leave(sala.codigo);
       difundir(sala);
     }
     socket.data.codigo = null;
     socket.data.jugadorId = null;
-    responder(cb, { ok: true });
+    responder(cb, { ok: true, cortada: Boolean(salida?.cortada) });
   });
 
   socket.on('sala:configurar', ({ juegoId, config } = {}, cb) => {

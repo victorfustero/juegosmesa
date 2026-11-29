@@ -317,6 +317,15 @@ const unanimo = {
     }
   },
 
+  // El que se va deja de contar para cerrar la escritura.
+  alSalirJugador(estado, jugadorId, api) {
+    if (estado.fase !== 'escribiendo') return;
+    const quedan = api.jugadoresConectados();
+    if (quedan.length && quedan.every((j) => estado.respuestas[j.id]?.listo)) {
+      cerrarEscritura(estado, api);
+    }
+  },
+
   alEntrarJugador(estado, jugadorId) {
     estado.puntos[jugadorId] ??= 0;
   },

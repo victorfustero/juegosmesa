@@ -96,6 +96,16 @@ la página, vuelve a entrar solo en la misma sala y con sus palabras intactas
 (hay 2 minutos de margen antes de darle por ido). El anfitrión puede **pausar**
 la partida o **terminarla** en cualquier momento.
 
+Cualquiera puede **abandonar la sala** cuando quiera, con el botón *Salir* que
+sale abajo a la izquierda mientras se juega y al pie del lobby. Antes de irse
+se le dice cómo queda la cosa: si los demás pueden seguir, si les corta la
+partida porque ya no llegan al mínimo de jugadores, o —si la partida ha
+terminado— que quedándose puede jugar otra con los mismos. A los que se quedan
+les llega un recado con quién se ha ido. Si el que se va hacía falta para que
+la partida siguiera, la sala vuelve al lobby; si no, el juego sigue sin él: el
+módulo se entera por `alSalirJugador` y cierra la fase con los que quedan en
+vez de esperar a alguien que ya no está.
+
 ## Añadir un juego
 
 Cada juego es un módulo con una interfaz fija. El esqueleto está documentado en

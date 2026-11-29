@@ -132,7 +132,9 @@ const pistasVivas = (estado) => (estado.revisadas ?? []).filter((p) => !p.anulad
 
 function terminarCarta(estado, api, resultado) {
   if (resultado === 'acierto') estado.aciertos += 1;
-  if (resultado === 'pasa') estado.pasadas += 1;
+  // Irse de la sala deja la carta como si se hubiera pasado: se pierde, pero
+  // no se lleva otra por delante.
+  if (resultado === 'pasa' || resultado === 'ido') estado.pasadas += 1;
   if (resultado === 'mudas') estado.mudas += 1;
   if (resultado === 'fallo') {
     estado.fallos += 1;
@@ -377,6 +379,29 @@ const justone = {
   alEntrarJugador(estado, jugadorId) {
     estado.puntos[jugadorId] = estado.aciertos;
     if (!estado.orden.includes(jugadorId)) estado.orden.push(jugadorId);
+  },
+
+  // Si se va el que tenia que adivinar, la carta se queda sin resolver; si se
+  // va el que repartia las pistas, coge el relevo otro; y si era el ultimo que
+  // faltaba por escribir, se pasa al repaso.
+  alSalirJugador(estado, jugadorId, api) {
+    const leTocaba = jugadorId === estado.quien;
+    estado.orden = estado.orden.filter((id) => id !== jugadorId);
+    if (estado.fase === 'resultados' || estado.fase === 'final') return;
+
+    if (leTocaba) {
+      terminarCarta(estado, api, 'ido');
+      return;
+    }
+
+    if (estado.fase === 'pistas') {
+      const faltan = api.jugadoresConectados()
+        .filter((j) => j.id !== estado.quien && !estado.pistas[j.id]?.listo);
+      if (faltan.length === 0) cerrarPistas(estado, api);
+      return;
+    }
+
+    quienRevisa(estado, api);
   },
 
   estadoPublico(estado, jugadorId, jugadores) {

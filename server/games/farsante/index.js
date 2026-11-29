@@ -350,6 +350,17 @@ const farsante = {
     }
   },
 
+  // El voto del que se va no cuenta, y si era el ultimo que faltaba por
+  // votar, se hace el recuento con lo que hay.
+  alSalirJugador(estado, jugadorId, api) {
+    if (estado.fase !== 'votando') return;
+    delete estado.votos[jugadorId];
+    if (Object.keys(estado.votos).length === 0) return;
+    const faltan = api.jugadoresConectados()
+      .filter((j) => estado.orden.includes(j.id) && !estado.votos[j.id]);
+    if (faltan.length === 0) recuento(estado, api);
+  },
+
   alEntrarJugador(estado, jugadorId) {
     estado.puntos[jugadorId] ??= 0;
   },

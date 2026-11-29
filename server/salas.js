@@ -9,6 +9,13 @@ const GRACIA_DESCONEXION_MS = 2 * 60 * 1000; // margen para recargar la pagina
 const CADUCIDAD_SALA_MS = 30 * 60 * 1000;    // sala vacia que se borra sola
 const MAX_JUGADORES = 12;
 
+// "Ana", "Ana y Bea", "Ana, Bea y Caro".
+function enumerar(cosas) {
+  const lista = [...cosas];
+  if (lista.length <= 1) return lista.join('');
+  return `${lista.slice(0, -1).join(', ')} y ${lista[lista.length - 1]}`;
+}
+
 export class Sala {
   constructor(codigo, alCambiar) {
     this.codigo = codigo;
@@ -22,6 +29,15 @@ export class Sala {
     this.ultimaActividad = Date.now();
     this.temporizador = null;
     this.alCambiar = alCambiar;
+    // Ultimo recado para la sala ("tal se ha ido"). Va con la foto del estado
+    // para que llegue a todos aunque uno este recargando la pagina.
+    this.aviso = null;
+    this.avisos = 0;
+  }
+
+  anotar(texto) {
+    this.avisos += 1;
+    this.aviso = { id: this.avisos, texto, cuando: Date.now() };
   }
 
   get juego() {
@@ -99,6 +115,45 @@ export class Sala {
     this.reasignarAnfitrion();
   }
 
+  // Alguien se va de la sala por su propio pie. Los demas siguen jugando si
+  // quedan bastantes; si no, la partida se corta y se vuelve al lobby.
+  sacarJugador(jugadorId) {
+    const jugador = this.jugadores.get(jugadorId);
+    if (!jugador) return null;
+
+    this.quitarJugador(jugadorId);
+    const cortada = this.cortarSiFaltaGente();
+    if (!cortada) this.avisarAlJuego(jugadorId);
+
+    this.anotar(cortada
+      ? `${jugador.nombre} ha abandonado la sala. Os quedáis ${this.jugadores.size} y `
+        + `${this.juego?.nombre ?? 'el juego'} necesita ${this.juego?.minJugadores}, `
+        + 'así que la partida se ha quedado a medias.'
+      : `${jugador.nombre} ha abandonado la sala.`);
+
+    return { nombre: jugador.nombre, cortada };
+  }
+
+  // Al juego le puede hacer falta saberlo: si estaba esperando a quien se ha
+  // ido, tiene que seguir sin el en vez de quedarse parado.
+  avisarAlJuego(jugadorId) {
+    if (this.fase !== 'jugando' || !this.estadoJuego) return;
+    this.juego?.alSalirJugador?.(this.estadoJuego, jugadorId, this.api());
+    this.replanificar();
+  }
+
+  // Una partida empezada que se queda sin gente no se puede seguir jugando.
+  // Lo de la fase 'final' es para no borrarle a los demas el marcador de una
+  // partida que ya ha terminado.
+  cortarSiFaltaGente() {
+    if (this.fase !== 'jugando') return false;
+    const juego = this.juego;
+    if (!juego || this.jugadores.size >= juego.minJugadores) return false;
+    if (this.estadoJuego?.fase === 'final') return false;
+    this.volverAlLobby();
+    return true;
+  }
+
   reasignarAnfitrion() {
     if (this.anfitrionId && this.jugadores.get(this.anfitrionId)?.conectado) return;
     const relevo = this.listaConectados()[0] ?? this.listaJugadores()[0] ?? null;
@@ -108,16 +163,26 @@ export class Sala {
   // Limpia a los que llevan desconectados mas del margen de gracia.
   purgarAusentes() {
     const ahora = Date.now();
-    let cambios = false;
+    const idos = [];
+    const idosIds = [];
     for (const jugador of this.listaJugadores()) {
       if (jugador.conectado) continue;
       if (ahora - (jugador.desdeDesconexion ?? ahora) > GRACIA_DESCONEXION_MS) {
         this.jugadores.delete(jugador.id);
-        cambios = true;
+        idos.push(jugador.nombre);
+        idosIds.push(jugador.id);
       }
     }
-    if (cambios) this.reasignarAnfitrion();
-    return cambios;
+    if (idos.length === 0) return false;
+
+    this.reasignarAnfitrion();
+    const cortada = this.cortarSiFaltaGente();
+    if (!cortada) for (const id of idosIds) this.avisarAlJuego(id);
+    const varios = idos.length > 1;
+    this.anotar(`${enumerar(idos)} ${varios ? 'llevan' : 'lleva'} un buen rato sin conexión, `
+      + `así que ${varios ? 'salen' : 'sale'} de la sala.`
+      + (cortada ? ' La partida se ha quedado a medias.' : ''));
+    return true;
   }
 
   caducada() {
@@ -204,6 +269,7 @@ export class Sala {
       juegoId: this.juegoId,
       juegoNombre: juego?.nombre ?? this.juegoId,
       config: this.config,
+      aviso: this.aviso,
       yo: jugadorId,
       soyAnfitrion: jugadorId === this.anfitrionId,
       anfitrionId: this.anfitrionId,

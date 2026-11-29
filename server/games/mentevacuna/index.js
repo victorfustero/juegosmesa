@@ -288,6 +288,15 @@ const mentevacuna = {
     }
   },
 
+  // Lo mismo: el que se va deja de contar para cerrar la ronda.
+  alSalirJugador(estado, jugadorId, api) {
+    if (estado.fase !== 'respondiendo') return;
+    const quedan = api.jugadoresConectados();
+    if (quedan.length && quedan.every((j) => estado.respuestas[j.id]?.enviada)) {
+      cerrarRespuestas(estado, api);
+    }
+  },
+
   alEntrarJugador(estado, jugadorId) {
     estado.puntos[jugadorId] ??= 0;
   },
