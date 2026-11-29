@@ -408,6 +408,7 @@ const tr3s = {
         letras: letrasDeLinea(estado.cuadricula, l.id),
       })),
       puntos: estado.puntos,
+      bonus: estado.config.bonus,
       pausado: Boolean(estado.pausado),
       pausadoDesde: estado.pausadoDesde ?? null,
       cortada: Boolean(estado.cortada),

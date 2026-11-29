@@ -317,7 +317,15 @@ li.ausente { opacity: 0.5; }
 
 /* ------------------------------------------------------------------- TR3S */
 
-.cabecera-tiempo { padding: 14px 16px 16px; }
+/* El cronómetro se queda pegado arriba: en el móvil se baja a escribir y
+   tiene que seguir viéndose cuánto queda. */
+.cabecera-tiempo {
+  padding: 12px 16px 14px;
+  position: sticky;
+  top: 6px;
+  z-index: 30;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
 .fila-tiempo {
   display: flex;
   align-items: center;
@@ -484,18 +492,19 @@ li.ausente { opacity: 0.5; }
   padding: 8px 10px;
 }
 .linea.enfocada { border-color: var(--acento); }
-.chips { display: flex; gap: 3px; flex: 0 0 auto; }
+.chips { display: flex; gap: 4px; flex: 0 0 auto; }
 .chip {
-  width: 24px; height: 28px;
+  width: 29px; height: 33px;
   display: grid;
   place-items: center;
-  font-size: 0.85rem;
+  font-size: 1.1rem;
   font-weight: 800;
   text-transform: uppercase;
-  border-radius: 6px;
+  border-radius: 7px;
   background: var(--tarjeta-alta);
   color: var(--acento);
 }
+.cabecera-linea .chip { width: 24px; height: 26px; font-size: 0.9rem; }
 .linea input {
   flex: 1;
   min-width: 0;
@@ -508,10 +517,27 @@ li.ausente { opacity: 0.5; }
   outline: none;
 }
 .linea input::placeholder { color: #5b6479; font-weight: 400; }
-.estado-linea { flex: 0 0 auto; font-size: 1.05rem; width: 1.4em; text-align: center; }
-.estado-linea.ok { color: var(--exito); }
-.estado-linea.medio { color: var(--acento); }
-.estado-linea.mal { color: var(--fallo); }
+
+/* Mientras escribes, la fila se tiñe de lo que valdría la palabra. */
+.linea.ok { border-color: rgba(95, 211, 160, 0.45); background: rgba(95, 211, 160, 0.07); }
+.linea.medio { border-color: rgba(255, 201, 77, 0.4); background: rgba(255, 201, 77, 0.06); }
+.linea.mal { border-color: rgba(244, 121, 127, 0.4); background: rgba(244, 121, 127, 0.06); }
+.linea.enfocada { border-color: var(--acento); }
+.linea .bola { width: 30px; height: 30px; font-size: 0.95rem; }
+
+.nota-bono {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: rgba(255, 201, 77, 0.09);
+  border: 1px solid rgba(255, 201, 77, 0.3);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--texto-suave);
+}
+.nota-bono .bola { flex: 0 0 auto; }
 
 .pista {
   margin: 0;
@@ -574,8 +600,18 @@ li.ausente { opacity: 0.5; }
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 7px 0;
+  padding: 8px 11px;
+  margin-bottom: 5px;
+  border-radius: 10px;
+  border-left: 4px solid transparent;
+  background: var(--fondo-alto);
 }
+.fila-palabra.p3 { border-left-color: var(--acento); background: rgba(255, 201, 77, 0.1); }
+.fila-palabra.p2 { border-left-color: var(--exito); background: rgba(95, 211, 160, 0.08); }
+.fila-palabra.p1 { border-left-color: rgba(255, 201, 77, 0.5); }
+.fila-palabra.p0 { border-left-color: rgba(244, 121, 127, 0.45); }
+.fila-palabra.p3 .cual { color: var(--acento); }
+.fila-palabra.p2 .cual { color: var(--exito); }
 .palabra-bloque { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .palabra-linea { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .fila-palabra .cual { font-size: 1.05rem; font-weight: 700; }
@@ -606,10 +642,12 @@ li.ausente { opacity: 0.5; }
   border: 1px solid var(--borde);
   color: var(--texto-suave);
 }
-.bola-1 { color: var(--texto); }
-.bola-2 { background: rgba(95, 211, 160, 0.18); border-color: rgba(95, 211, 160, 0.5); color: var(--exito); }
+.bola-1 { background: rgba(255, 201, 77, 0.16); border-color: rgba(255, 201, 77, 0.45); color: var(--acento); }
+.bola-2 { background: rgba(95, 211, 160, 0.2); border-color: rgba(95, 211, 160, 0.55); color: var(--exito); }
 .bola-3 { background: var(--acento); border-color: var(--acento); color: #241c00; }
-.bola-0 { background: transparent; color: #5b6479; }
+.bola-0 { background: rgba(244, 121, 127, 0.12); border-color: rgba(244, 121, 127, 0.3); color: var(--fallo); }
+.bola-mal { background: rgba(244, 121, 127, 0.18); border-color: rgba(244, 121, 127, 0.5); color: var(--fallo); }
+.bola-vacia { background: transparent; border-style: dashed; border-color: #39415a; }
 .bola-bono { width: auto; padding: 0 11px; border-radius: 999px; background: rgba(255, 201, 77, 0.18); border-color: rgba(255, 201, 77, 0.45); color: var(--acento); }
 
 .leyenda {

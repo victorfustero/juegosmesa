@@ -234,7 +234,7 @@ function montarEscribiendo(contenedor, estado, acciones) {
       input.dataset.linea = String(id);
       fila.append(input);
 
-      const marca = nodo('span', 'estado-linea', '');
+      const marca = nodo('span', 'bola bola-vacia', '');
       fila.append(marca);
 
       input.addEventListener('focus', () => {
@@ -249,7 +249,7 @@ function montarEscribiendo(contenedor, estado, acciones) {
         enviarPalabra(id, input.value, acciones, true);
       });
       input.addEventListener('input', () => {
-        pintarMarca(marca, input.value, linea.letras);
+        pintarMarca(fila, marca, input.value, linea.letras);
         actualizarBotonFin();
         enviarPalabra(id, input.value, acciones, false);
       });
@@ -261,8 +261,8 @@ function montarEscribiendo(contenedor, estado, acciones) {
         else input.blur();
       });
 
-      pintarMarca(marca, input.value, linea.letras);
-      entradas[id] = { input, marca, letras: linea.letras };
+      pintarMarca(fila, marca, input.value, linea.letras);
+      entradas[id] = { input, marca, fila, letras: linea.letras };
       lista.append(fila);
     }
     bloque.append(lista);
@@ -304,6 +304,13 @@ function montarEscribiendo(contenedor, estado, acciones) {
     'En la cuadrícula solo hay consonantes: las vocales las pones tú. '
     + 'Cada palabra debe llevar las 3 letras de su línea.');
 
+  const bono = juego.bonus ?? [3, 2, 1];
+  const notaBono = nodo('div', 'nota-bono');
+  notaBono.append(nodo('span', 'bola bola-bono', `+${bono[0]}`));
+  notaBono.append(nodo('span', null,
+    `si eres el primero en terminar con las 6 palabras válidas. `
+    + `El 2.º se lleva +${bono[1]} y el 3.º +${bono[2]}.`));
+
   const banner = bannerPausa();
   const controles = controlesAnfitrion(estado, acciones);
   const panel = nodo('div');
@@ -314,6 +321,7 @@ function montarEscribiendo(contenedor, estado, acciones) {
       banner,
       tarjeta(grid),
       tarjeta(...grupos, pista),
+      notaBono,
       botonFin,
       avisoFin,
       botonSeguir,
@@ -328,19 +336,32 @@ function montarEscribiendo(contenedor, estado, acciones) {
   };
 }
 
-function pintarMarca(marca, texto, letras) {
+// Pinta, mientras escribes, lo que valdría esa palabra: la misma bola de
+// color que luego sale en los resultados, y la fila tintada a juego.
+function pintarMarca(fila, marca, texto, letras) {
   const palabra = normalizar(texto);
-  if (!palabra) { marca.textContent = ''; marca.className = 'estado-linea'; return; }
+  fila.classList.remove('ok', 'medio', 'mal');
+
+  if (!palabra) {
+    marca.textContent = '';
+    marca.className = 'bola bola-vacia';
+    marca.title = 'Escribe una palabra que lleve estas 3 letras';
+    return;
+  }
   if (palabra.length < 3 || !contieneLetras(palabra, letras)) {
     marca.textContent = '×';
-    marca.className = 'estado-linea mal';
-    marca.title = 'Le faltan letras de la línea';
+    marca.className = 'bola bola-mal';
+    marca.title = `Le faltan letras: tiene que llevar ${letras.join('-').toUpperCase()}`;
+    fila.classList.add('mal');
     return;
   }
   const orden = letrasEnOrden(palabra, letras);
   marca.textContent = orden ? '2' : '1';
-  marca.className = 'estado-linea ' + (orden ? 'ok' : 'medio');
-  marca.title = orden ? 'Las 3 letras van en orden: 2 puntos' : 'Lleva las 3 letras, desordenadas: 1 punto';
+  marca.className = 'bola ' + (orden ? 'bola-2' : 'bola-1');
+  marca.title = orden
+    ? 'Las 3 letras van en orden: 2 puntos'
+    : 'Lleva las 3 letras, pero desordenadas: 1 punto';
+  fila.classList.add(orden ? 'ok' : 'medio');
 }
 
 const pendientes = new Map();
@@ -362,7 +383,7 @@ function refrescarEscribiendo(refs, estado, acciones) {
     // Solo se pisa el campo si no lo estás usando (por ejemplo al reconectar).
     if (document.activeElement !== entrada.input && !pendientes.has(id) && entrada.input.value !== delServidor) {
       entrada.input.value = delServidor;
-      pintarMarca(entrada.marca, delServidor, entrada.letras);
+      pintarMarca(entrada.fila, entrada.marca, delServidor, entrada.letras);
     }
     entrada.input.disabled = juego.heTerminado || juego.pausado;
   });
@@ -545,7 +566,7 @@ function montarResultados(contenedor, estado, acciones) {
 
       const ordenadas = [...linea.entradas].sort((a, b) => (b.puntos ?? 0) - (a.puntos ?? 0));
       for (const entrada of ordenadas) {
-        const fila = nodo('div', 'fila-palabra');
+        const fila = nodo('div', `fila-palabra p${entrada.puntos ?? 0}`);
         fila.append(bolaPuntos(entrada.puntos));
 
         const centro = nodo('div', 'palabra-bloque');
