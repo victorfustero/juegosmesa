@@ -9,12 +9,12 @@ en el lobby o el nombre del juego en la portada: son estos mismos ficheros.
 
 Juegos disponibles:
 
-- **TR3S** — [reglas](REGLAS-TR3S.md)
-- **Mente Vacuna** — [reglas](REGLAS-MENTEVACUNA.md)
-- **Interferencias** — [reglas](REGLAS-INTERFERENCIAS.md)
-- **Unánimo** — [reglas](REGLAS-UNANIMO.md)
-- **El Farsante** — [reglas](REGLAS-FARSANTE.md)
-- **Just One** — [reglas](REGLAS-JUSTONE.md)
+- **TR3S** · 1-8 jugadores — [reglas](REGLAS-TR3S.md)
+- **Mente Vacuna** · 3-12 jugadores — [reglas](REGLAS-MENTEVACUNA.md)
+- **Interferencias** · 3-10 jugadores — [reglas](REGLAS-INTERFERENCIAS.md)
+- **Unánimo** · 3-8 jugadores — [reglas](REGLAS-UNANIMO.md)
+- **El Farsante** · 4-10 jugadores — [reglas](REGLAS-FARSANTE.md)
+- **Just One** · 3-8 jugadores — [reglas](REGLAS-JUSTONE.md)
 
 ## Arrancar
 

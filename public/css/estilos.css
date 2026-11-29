@@ -1172,3 +1172,24 @@ body.con-hoja { overflow: hidden; }
 .opciones.dos { margin-bottom: 14px; }
 .opciones.dos .opcion { flex: 1 1 0; padding: 13px 8px; }
 #camino-crear-cuerpo .pista { margin: 0 0 12px; }
+
+/* --- cuanta gente hace falta para cada juego --------------------------- */
+
+.juego-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+.cuantos {
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.juego.elegido .cuantos { color: var(--acento); }
+.lista-juegos .cuantos { font-size: inherit; font-weight: inherit; }
+.lista-juegos .cuantos::before { content: " · "; }

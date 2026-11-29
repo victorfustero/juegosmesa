@@ -161,6 +161,12 @@ function pintarRecado() {
   recadoReloj = setTimeout(() => { caja.hidden = true; }, 10000);
 }
 
+// Cuanta gente hace falta, que es lo primero que se mira al elegir juego.
+function cuantosJuegan(juego) {
+  if (!juego?.minJugadores || !juego?.maxJugadores) return '';
+  return `${juego.minJugadores}-${juego.maxJugadores}`;
+}
+
 function botonReglas(juego) {
   const b = nodo('button', 'boton-reglas', 'Reglas');
   b.type = 'button';
@@ -226,7 +232,13 @@ function pintarLobby() {
     const boton = nodo('button', 'juego' + (juego.id === estado.juegoId ? ' elegido' : ''));
     boton.type = 'button';
     boton.disabled = !juego.disponible || !estado.soyAnfitrion;
-    boton.append(nodo('strong', null, juego.nombre + (juego.disponible ? '' : ' · próximamente')));
+    const titulo = nodo('div', 'juego-titulo');
+    titulo.append(nodo('strong', null, juego.nombre + (juego.disponible ? '' : ' · próximamente')));
+    const cuantos = cuantosJuegan(juego);
+    // Solo el rango: con el nombre al lado, "3-12 jugadores" no cabe en una
+    // linea de movil y se parte, y entonces ya no hay columna que valga.
+    if (cuantos) titulo.append(nodo('span', 'cuantos', cuantos));
+    boton.append(titulo);
     boton.append(nodo('small', null, juego.descripcion));
     boton.addEventListener('click', () => {
       configLocal = null;
@@ -478,14 +490,16 @@ fetch('/api/juegos')
     catalogo = datos.juegos ?? [];
     $('#lista-juegos-inicio').replaceChildren(...catalogo.map((j) => {
       const li = nodo('li', j.disponible ? 'activo' : '');
-      if (!j.reglas) {
-        li.textContent = j.nombre;
-        return li;
+      if (j.reglas) {
+        const b = nodo('button', 'enlace-juego', j.nombre);
+        b.type = 'button';
+        b.addEventListener('click', () => abrirReglas(j));
+        li.append(b);
+      } else {
+        li.append(nodo('span', null, j.nombre));
       }
-      const b = nodo('button', 'enlace-juego', j.nombre);
-      b.type = 'button';
-      b.addEventListener('click', () => abrirReglas(j));
-      li.append(b);
+      const cuantos = cuantosJuegan(j);
+      if (cuantos) li.append(nodo('span', 'cuantos', cuantos));
       return li;
     }));
     if (estado) pintar();
