@@ -1,0 +1,25 @@
+# Despliegue en Render (https://render.com).
+#
+# En Render: New > Blueprint, conecta este repositorio y lee este fichero solo.
+# El nombre de abajo es el que sale en la URL: https://<name>.onrender.com
+# Tiene que ser unico en toda la plataforma, asi que cambialo si esta cogido.
+
+services:
+  - type: web
+    name: juegosmesa
+    runtime: node
+    plan: free
+    region: frankfurt          # el centro de datos mas cercano a Espana
+
+    # El diccionario no esta en el repositorio (son 6,7 MB), asi que se baja en
+    # cada despliegue. Si la descarga falla, el despliegue sigue adelante: el
+    # juego funciona igual, solo que votando todas las palabras.
+    buildCommand: npm ci && (npm run diccionario || echo "AVISO: sin diccionario, se votaran todas las palabras")
+    startCommand: npm start
+
+    healthCheckPath: /api/salud
+    autoDeploy: true           # cada push a la rama principal vuelve a desplegar
+
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

@@ -1,0 +1,302 @@
+// Cliente de la plataforma: identidad, salas, lobby y reparto a cada juego.
+
+import tr3s from './juegos/tr3s.js';
+
+const RENDERIZADORES = { tr3s };
+
+const $ = (sel) => document.querySelector(sel);
+const socket = io({ transports: ['websocket', 'polling'] });
+
+const almacen = {
+  get nombre() { return localStorage.getItem('jm:nombre') ?? ''; },
+  set nombre(v) { localStorage.setItem('jm:nombre', v); },
+  get jugadorId() { return localStorage.getItem('jm:jugadorId') ?? null; },
+  set jugadorId(v) { if (v) localStorage.setItem('jm:jugadorId', v); },
+  get codigo() { return sessionStorage.getItem('jm:codigo') ?? null; },
+  set codigo(v) { if (v) sessionStorage.setItem('jm:codigo', v); else sessionStorage.removeItem('jm:codigo'); },
+};
+
+let estado = null;        // ultimo snapshot del servidor
+let desfase = 0;          // reloj del servidor menos el del movil
+let catalogo = [];        // juegos disponibles
+let configLocal = null;   // ajustes que toca el anfitrion antes de empezar
+
+const ahoraServidor = () => Date.now() + desfase;
+
+// ------------------------------------------------------------------ utiles
+
+function nodo(etiqueta, clase, texto) {
+  const el = document.createElement(etiqueta);
+  if (clase) el.className = clase;
+  if (texto != null) el.textContent = texto;
+  return el;
+}
+
+function avisar(selector, mensaje) {
+  const el = $(selector);
+  if (!el) return;
+  el.textContent = mensaje ?? '';
+  el.hidden = !mensaje;
+  if (mensaje) setTimeout(() => { if (el.textContent === mensaje) el.hidden = true; }, 6000);
+}
+
+function iniciales(nombre) {
+  return (nombre ?? '?').trim().charAt(0) || '?';
+}
+
+export function nombreDe(jugadorId) {
+  return estado?.jugadores.find((j) => j.id === jugadorId)?.nombre ?? 'Alguien';
+}
+
+// ---------------------------------------------------------------- pantallas
+
+function mostrarPantalla(cual) {
+  for (const id of ['inicio', 'lobby', 'juego']) {
+    $(`#pantalla-${id}`).hidden = id !== cual;
+  }
+}
+
+function pintar() {
+  if (!estado) {
+    mostrarPantalla('inicio');
+    return;
+  }
+  if (estado.fase === 'lobby') {
+    mostrarPantalla('lobby');
+    pintarLobby();
+  } else {
+    mostrarPantalla('juego');
+    pintarJuego();
+  }
+}
+
+// -------------------------------------------------------------------- lobby
+
+function pintarLobby() {
+  $('#texto-codigo').textContent = estado.codigo;
+  $('#contador-jugadores').textContent = `${estado.jugadores.length}`;
+
+  const lista = $('#lista-jugadores');
+  lista.replaceChildren(...estado.jugadores.map((j) => {
+    const li = nodo('li', j.conectado ? '' : 'ausente');
+    li.append(nodo('span', 'avatar', iniciales(j.nombre)));
+    li.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tu)' : '')));
+    if (j.esAnfitrion) li.append(nodo('span', 'insignia', 'anfitrion'));
+    if (!j.conectado) li.append(nodo('span', 'insignia gris', 'sin conexion'));
+    return li;
+  }));
+
+  const selector = $('#selector-juegos');
+  selector.replaceChildren(...catalogo.map((juego) => {
+    const boton = nodo('button', 'juego' + (juego.id === estado.juegoId ? ' elegido' : ''));
+    boton.type = 'button';
+    boton.disabled = !juego.disponible || !estado.soyAnfitrion;
+    boton.append(nodo('strong', null, juego.nombre + (juego.disponible ? '' : ' - proximamente')));
+    boton.append(nodo('small', null, juego.descripcion));
+    boton.addEventListener('click', () => {
+      configLocal = null;
+      socket.emit('sala:configurar', { juegoId: juego.id }, (r) => {
+        if (!r?.ok) avisar('#aviso-lobby', r?.error);
+      });
+    });
+    return boton;
+  }));
+
+  pintarConfig();
+
+  const juego = catalogo.find((j) => j.id === estado.juegoId);
+  const faltan = juego ? juego.minJugadores - estado.jugadores.length : 0;
+  const empezar = $('#boton-empezar');
+  empezar.disabled = !estado.soyAnfitrion || faltan > 0;
+  empezar.textContent = !estado.soyAnfitrion
+    ? 'Esperando al anfitrion...'
+    : faltan > 0
+      ? `Faltan ${faltan} jugador${faltan > 1 ? 'es' : ''}`
+      : 'Empezar partida';
+}
+
+function pintarConfig() {
+  const juego = catalogo.find((j) => j.id === estado.juegoId);
+  const contenedor = $('#config-juego');
+  if (!juego?.opcionesConfig?.length) {
+    $('#tarjeta-config').hidden = true;
+    return;
+  }
+  $('#tarjeta-config').hidden = false;
+  configLocal ??= { ...juego.configPorDefecto, ...estado.config };
+
+  contenedor.replaceChildren(...juego.opcionesConfig.map((opcion) => {
+    const bloque = nodo('div', 'campo');
+    bloque.append(nodo('span', null, opcion.etiqueta));
+
+    const valores = opcion.tipo === 'numero'
+      ? Array.from({ length: opcion.max - opcion.min + 1 }, (_, i) => opcion.min + i)
+      : opcion.valores;
+
+    const fila = nodo('div', 'opciones');
+    for (const valor of valores) {
+      const actual = String(configLocal[opcion.clave]) === String(valor);
+      const boton = nodo('button', 'opcion' + (actual ? ' elegida' : ''), opcion.etiquetas?.[valor] ?? String(valor));
+      boton.type = 'button';
+      boton.disabled = !estado.soyAnfitrion;
+      boton.addEventListener('click', () => {
+        if (!estado) return;
+        configLocal = { ...configLocal, [opcion.clave]: valor };
+        socket.emit('sala:configurar', { juegoId: estado.juegoId, config: configLocal }, (r) => {
+          if (!r?.ok) avisar('#aviso-lobby', r?.error);
+        });
+        pintarConfig();
+      });
+      fila.append(boton);
+    }
+    bloque.append(fila);
+    return bloque;
+  }));
+}
+
+// -------------------------------------------------------------------- juego
+
+const acciones = {
+  enviar(accion) { socket.emit('juego:accion', accion); },
+  volverAlLobby() { socket.emit('partida:lobby'); },
+  ahoraServidor,
+  nombreDe,
+};
+
+function pintarJuego() {
+  const renderizador = RENDERIZADORES[estado.juegoId];
+  const contenedor = $('#contenedor-juego');
+  if (!renderizador) {
+    contenedor.replaceChildren(nodo('p', 'aviso', 'Este juego todavia no esta disponible.'));
+    return;
+  }
+  renderizador.pintar(contenedor, estado, acciones);
+}
+
+// Refresco del reloj una vez por segundo sin pedir nada al servidor.
+setInterval(() => {
+  if (estado?.fase === 'jugando') RENDERIZADORES[estado.juegoId]?.tic?.(ahoraServidor());
+}, 250);
+
+// ------------------------------------------------------------------- socket
+
+socket.on('estado', (nuevo) => {
+  desfase = nuevo.ahora - Date.now();
+  const cambioDeSala = estado?.codigo !== nuevo.codigo;
+  estado = nuevo;
+  almacen.codigo = nuevo.codigo;
+  almacen.jugadorId = nuevo.yo;
+  if (cambioDeSala) RENDERIZADORES[nuevo.juegoId]?.reiniciar?.();
+  pintar();
+});
+
+socket.on('connect', () => {
+  $('#aviso-conexion').hidden = true;
+  // Al recargar la pagina o recuperar la conexion, volvemos a entrar solos.
+  if (almacen.codigo && almacen.nombre) {
+    socket.emit('sala:unirse', {
+      codigo: almacen.codigo,
+      nombre: almacen.nombre,
+      jugadorId: almacen.jugadorId,
+    }, (r) => {
+      if (!r?.ok) {
+        almacen.codigo = null;
+        estado = null;
+        pintar();
+      }
+    });
+  }
+});
+
+socket.on('disconnect', () => { $('#aviso-conexion').hidden = false; });
+
+// ------------------------------------------------------------------- inicio
+
+function pedirNombre() {
+  const nombre = $('#entrada-nombre').value.trim();
+  if (!nombre) {
+    avisar('#aviso-inicio', 'Escribe tu nombre para empezar');
+    $('#entrada-nombre').focus();
+    return null;
+  }
+  almacen.nombre = nombre;
+  return nombre;
+}
+
+$('#boton-crear').addEventListener('click', () => {
+  const nombre = pedirNombre();
+  if (!nombre) return;
+  socket.emit('sala:crear', { nombre, jugadorId: almacen.jugadorId }, (r) => {
+    if (!r?.ok) avisar('#aviso-inicio', r?.error ?? 'No se ha podido crear la sala');
+  });
+});
+
+$('#boton-unirse').addEventListener('click', unirse);
+
+function unirse() {
+  const nombre = pedirNombre();
+  if (!nombre) return;
+  const codigo = $('#entrada-codigo').value.trim().toUpperCase();
+  if (codigo.length < 4) {
+    avisar('#aviso-inicio', 'El codigo tiene 4 caracteres');
+    return;
+  }
+  socket.emit('sala:unirse', { codigo, nombre, jugadorId: almacen.jugadorId }, (r) => {
+    if (!r?.ok) avisar('#aviso-inicio', r?.error ?? 'No se ha podido entrar');
+  });
+}
+
+$('#entrada-codigo').addEventListener('input', (e) => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+});
+$('#entrada-codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') unirse(); });
+$('#entrada-nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+
+$('#boton-empezar').addEventListener('click', () => {
+  socket.emit('partida:empezar', { config: configLocal }, (r) => {
+    if (!r?.ok) avisar('#aviso-lobby', r?.error ?? 'No se ha podido empezar');
+  });
+});
+
+$('#boton-salir').addEventListener('click', () => {
+  socket.emit('sala:salir', {}, () => {
+    almacen.codigo = null;
+    estado = null;
+    pintar();
+  });
+});
+
+$('#boton-compartir').addEventListener('click', async () => {
+  if (!estado) return;
+  const url = `${location.origin}/?sala=${estado.codigo}`;
+  const texto = `Entra en mi sala ${estado.codigo}: ${url}`;
+  try {
+    if (navigator.share) await navigator.share({ title: 'Juegos de mesa', text: texto, url });
+    else {
+      await navigator.clipboard.writeText(url);
+      avisar('#aviso-lobby', 'Enlace copiado al portapapeles');
+    }
+  } catch { /* el usuario ha cancelado el menu de compartir */ }
+});
+
+// ------------------------------------------------------------------ arranque
+
+$('#entrada-nombre').value = almacen.nombre;
+
+const salaEnUrl = new URLSearchParams(location.search).get('sala');
+if (salaEnUrl) {
+  $('#entrada-codigo').value = salaEnUrl.toUpperCase().slice(0, 4);
+  history.replaceState(null, '', location.pathname);
+}
+
+fetch('/api/juegos')
+  .then((r) => r.json())
+  .then((datos) => {
+    catalogo = datos.juegos ?? [];
+    $('#lista-juegos-inicio').replaceChildren(...catalogo.map((j) =>
+      nodo('li', j.disponible ? 'activo' : '', j.nombre)));
+    if (estado) pintar();
+  })
+  .catch(() => {});
+
+pintar();

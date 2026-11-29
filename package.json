@@ -1,0 +1,17 @@
+{
+  "name": "juegosmesa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Plataforma de juegos de mesa por salas para jugar desde el movil",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "diccionario": "node scripts/descargar-diccionario.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

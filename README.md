@@ -1,0 +1,126 @@
+# Juegos de mesa
+
+Plataforma para jugar a juegos de mesa cortos desde el móvil. Uno crea una
+**sala**, pasa el código de 4 caracteres y el resto se une. Todo pasa en el
+navegador: no hay que instalar nada.
+
+Primer juego: **TR3S**. Las reglas tal y como están implementadas están en
+[REGLAS.md](REGLAS.md).
+
+## Arrancar
+
+```
+npm install
+npm run diccionario   # opcional pero recomendado, ver abajo
+npm start
+```
+
+Y abrir `http://localhost:3000`. Para desarrollar, `npm run dev` reinicia el
+servidor al guardar.
+
+### Jugar desde los móviles de casa
+
+Los móviles tienen que llegar al ordenador que hace de servidor. En la misma
+wifi, basta con mirar la IP local del ordenador y entrar desde el móvil a
+`http://ESA-IP:3000`:
+
+```powershell
+ipconfig | Select-String IPv4
+```
+
+Si Windows pregunta por el cortafuegos, hay que permitir Node en redes privadas.
+
+### Diccionario
+
+`npm run diccionario` descarga una lista de palabras en castellano y la deja en
+`server/data/palabras.txt`. Con ella, las palabras se validan solas y solo se
+vota lo que no aparece. Sin ella el juego funciona igual, pero se vota todo.
+
+El fichero no está en git. Puedes sustituirlo por cualquier lista tuya: una
+palabra por línea, en UTF-8.
+
+## Cómo está montado
+
+```
+server/
+  index.js              servidor web + websockets (socket.io)
+  salas.js              salas, jugadores, anfitrión, reconexión, temporizadores
+  lib/
+    texto.js            normalización y comprobación de letras
+    diccionario.js      carga y consulta del diccionario
+    ids.js              códigos de sala e identificadores
+  games/
+    registro.js         catálogo de juegos
+    tr3s/               el juego TR3S (reglas + bolsa de letras)
+  data/palabras.txt     diccionario (no versionado)
+public/
+  index.html            las tres pantallas: inicio, lobby y juego
+  css/estilos.css
+  js/app.js             identidad, salas, lobby
+  js/juegos/tr3s.js     pantallas de TR3S
+scripts/
+  descargar-diccionario.mjs
+```
+
+El servidor manda: el estado de la partida vive solo en el servidor y los
+móviles reciben una foto de lo que les toca ver. Así nadie ve las palabras de
+los demás antes de tiempo ni puede tocar su puntuación desde el navegador.
+
+Las salas están en memoria. Si reinicias el servidor se pierden, lo cual para
+partidas de 15 minutos no es problema. Si se cae la conexión o alguien recarga
+la página, vuelve a entrar solo en la misma sala y con sus palabras intactas
+(hay 2 minutos de margen antes de darle por ido). El anfitrión puede **pausar**
+la partida o **terminarla** en cualquier momento.
+
+## Añadir un juego
+
+Cada juego es un módulo con una interfaz fija. El esqueleto está documentado en
+`server/games/registro.js`; lo corto:
+
+1. Crea `server/games/tujuego/index.js` y exporta por defecto un objeto con
+   `id`, `nombre`, `descripcion`, `minJugadores`, `maxJugadores`,
+   `configPorDefecto`, `opcionesConfig` y las funciones `crear`, `accion`,
+   `tick`, `vencimiento`, `estadoPublico` y `puntuaciones`.
+2. Añádelo a la lista `JUEGOS` de `server/games/registro.js` y quítalo de
+   `PROXIMAMENTE`.
+3. Crea `public/js/juegos/tujuego.js` con `pintar`, `tic` y `reiniciar`, y
+   regístralo en `RENDERIZADORES` dentro de `public/js/app.js`.
+
+El lobby, las salas, la reconexión, el marcador y los ajustes ya te los da la
+plataforma: el módulo solo se ocupa de su juego.
+
+Pendientes y previstos: **Mente Vacuna** y **Unánimo**.
+
+## Publicarlo en internet
+
+El proyecto trae un [`render.yaml`](render.yaml) listo para [Render](https://render.com),
+que tiene plan gratuito, no pide tarjeta y aguanta websockets.
+
+1. Sube el proyecto a un repositorio de GitHub.
+2. En Render: **New → Blueprint**, conecta el repositorio y acepta lo que
+   propone `render.yaml`. No hay nada que configurar a mano.
+3. Queda publicado en `https://EL-NOMBRE.onrender.com`. El nombre sale del
+   campo `name` del `render.yaml` y tiene que ser único en toda la plataforma,
+   así que cámbialo si te lo rechaza.
+
+A partir de ahí, cada push a la rama principal vuelve a desplegar solo.
+
+**La pega del plan gratuito:** el servicio se duerme tras 15 minutos sin
+tráfico y tarda cerca de un minuto en despertar. Quien monte la sala que abra
+el enlace un minuto antes de convocar al resto. Mientras jugáis no se duerme,
+porque los mensajes de websocket cuentan como tráfico. Al dormirse se pierden
+las salas abiertas, igual que al reiniciar.
+
+Si queréis que no se duerma nunca, el plan Starter de Render son unos 7 $/mes,
+y una máquina pequeña en Fly.io o un VPS en Hetzner salen por entre 2 y 5 € al
+mes.
+
+El diccionario se descarga en cada despliegue (está en el `buildCommand`), así
+que no hace falta subir los 6,7 MB al repositorio. Si la descarga falla, el
+despliegue continúa y el juego arranca votando todas las palabras; lo verás en
+los logs de Render.
+
+Vale cualquier otro sitio que ejecute Node con conexiones largas: solo necesita
+`npm start` y la variable `PORT`. Lo que **no** sirve es un alojamiento PHP
+tipo InfinityFree, ni Vercel o Netlify, porque no mantienen la conexión abierta
+ni guardan estado en memoria.

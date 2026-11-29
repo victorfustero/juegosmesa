@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11131a">
+<meta name="description" content="Plataforma para jugar a juegos de mesa cortos desde el movil: crea una sala, comparte el codigo y a jugar.">
+<title>Juegos de mesa</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127922;</text></svg>">
+<link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ------------------------------------------------------------- inicio -->
+  <section class="pantalla" id="pantalla-inicio" hidden>
+    <header class="marca">
+      <h1>Juegos<span>de mesa</span></h1>
+      <p class="lema">Crea una sala, pasa el codigo y a jugar desde el movil.</p>
+    </header>
+
+    <div class="tarjeta">
+      <label class="campo">
+        <span>Tu nombre</span>
+        <input id="entrada-nombre" type="text" maxlength="16" autocomplete="nickname"
+               placeholder="Como te llaman" enterkeyhint="done">
+      </label>
+      <button class="boton principal grande" id="boton-crear">Crear una sala</button>
+    </div>
+
+    <div class="separador"><span>o unete a una</span></div>
+
+    <div class="tarjeta">
+      <label class="campo">
+        <span>Codigo de la sala</span>
+        <input id="entrada-codigo" class="codigo-entrada" type="text" maxlength="4"
+               inputmode="text" autocapitalize="characters" autocomplete="off"
+               spellcheck="false" placeholder="ABCD" enterkeyhint="go">
+      </label>
+      <button class="boton grande" id="boton-unirse">Unirme</button>
+    </div>
+
+    <p class="aviso" id="aviso-inicio" hidden></p>
+
+    <footer class="pie">
+      <p>Juegos disponibles</p>
+      <ul class="lista-juegos" id="lista-juegos-inicio"></ul>
+    </footer>
+  </section>
+
+  <!-- -------------------------------------------------------------- lobby -->
+  <section class="pantalla" id="pantalla-lobby" hidden>
+    <header class="cabecera-sala">
+      <div>
+        <p class="etiqueta">Codigo de sala</p>
+        <p class="codigo-sala" id="texto-codigo">----</p>
+      </div>
+      <button class="boton pequeno" id="boton-compartir">Compartir</button>
+    </header>
+
+    <div class="tarjeta">
+      <h2 class="titulo-seccion">Jugadores <span class="contador" id="contador-jugadores"></span></h2>
+      <ul class="jugadores" id="lista-jugadores"></ul>
+    </div>
+
+    <div class="tarjeta">
+      <h2 class="titulo-seccion">Juego</h2>
+      <div class="juegos" id="selector-juegos"></div>
+    </div>
+
+    <div class="tarjeta" id="tarjeta-config">
+      <h2 class="titulo-seccion">Ajustes</h2>
+      <div id="config-juego" class="config"></div>
+    </div>
+
+    <p class="aviso" id="aviso-lobby" hidden></p>
+
+    <div class="acciones-pie">
+      <button class="boton principal grande" id="boton-empezar">Empezar partida</button>
+      <button class="boton fantasma" id="boton-salir">Salir de la sala</button>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------------- juego -->
+  <section class="pantalla" id="pantalla-juego" hidden>
+    <div id="contenedor-juego"></div>
+  </section>
+
+  <div class="desconectado" id="aviso-conexion" hidden>Sin conexion con el servidor. Reintentando...</div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
