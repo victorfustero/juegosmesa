@@ -613,6 +613,89 @@ li.ausente { opacity: 0.5; }
 }
 .banner-ganador span { font-size: 1.35rem; font-weight: 800; }
 
+/* --------------------------------------------------------- Interferencias */
+
+.lienzo { display: flex; flex-direction: column; gap: 10px; }
+.lienzo-vista {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--borde);
+}
+.lienzo-vista canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;      /* para que al dibujar no se desplace la página */
+  cursor: crosshair;
+}
+
+.paleta { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+.color {
+  aspect-ratio: 1;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  padding: 0;
+}
+.color.elegido { border-color: var(--acento); transform: scale(1.06); }
+
+.herramientas { display: flex; gap: 7px; align-items: stretch; flex-wrap: wrap; }
+.grosor {
+  flex: 0 0 auto;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--fondo-alto);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.grosor span { display: block; border-radius: 50%; background: var(--texto); }
+.grosor.elegido { border-color: var(--acento); background: rgba(255, 201, 77, 0.12); }
+.herramientas .boton { flex: 1 1 40%; }
+
+.burbuja {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 14px;
+  box-shadow: var(--sombra);
+}
+.burbuja-dibujo { padding: 10px; }
+.burbuja-texto {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.burbuja-autor {
+  display: block;
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--texto-suave);
+}
+
+.hilo { display: flex; flex-direction: column; gap: 10px; }
+.hilo-paso { position: relative; }
+.hilo-paso + .hilo-paso::before {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 10px;
+  margin: -10px auto 0;
+  background: var(--borde);
+}
+.hilo-paso.nuevo .burbuja { border-color: var(--acento); }
+
 /* ---------------------------------------------------------------- votacion */
 
 .dudosa {

@@ -157,6 +157,7 @@ const mentevacuna = {
   minJugadores: 3,
   maxJugadores: 12,
   disponible: true,
+  accionesCalladas: ['respuesta'],
 
   configPorDefecto: { meta: 8, duracion: 45 },
 

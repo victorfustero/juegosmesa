@@ -8,6 +8,7 @@ Juegos disponibles:
 
 - **TR3S** — [reglas](REGLAS-TR3S.md)
 - **Mente Vacuna** — [reglas](REGLAS-MENTEVACUNA.md)
+- **Interferencias** — [reglas](REGLAS-INTERFERENCIAS.md)
 
 ## Arrancar
 
@@ -60,8 +61,10 @@ public/
   css/estilos.css
   js/app.js             identidad, salas, lobby
   js/ui.js              piezas de interfaz comunes a todos los juegos
+  js/lienzo.js          lienzo de dibujo a dedo, por trazos
   js/juegos/tr3s.js     pantallas de TR3S
-  js/juegos/mentevacuna.js  pantallas de Mente Vacuna
+  js/juegos/mentevacuna.js      pantallas de Mente Vacuna
+  js/juegos/interferencias.js   pantallas de Interferencias
 scripts/
   descargar-diccionario.mjs
 ```
@@ -95,7 +98,11 @@ Cada juego es un módulo con una interfaz fija. El esqueleto está documentado e
 El lobby, las salas, la reconexión, el marcador y los ajustes ya te los da la
 plataforma: el módulo solo se ocupa de su juego.
 
-Pendientes y previstos: **Interferencias** y **Unánimo**.
+Si tu juego manda cambios muy a menudo que solo afectan a quien los hace (ir
+guardando un dibujo, por ejemplo), ponlos en `accionesCalladas` para que el
+servidor no reenvíe el estado a toda la sala por cada uno.
+
+Pendiente y previsto: **Unánimo**.
 
 ## Publicarlo en internet
 

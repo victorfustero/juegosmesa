@@ -17,8 +17,9 @@
 
 import tr3s from './tr3s/index.js';
 import mentevacuna from './mentevacuna/index.js';
+import interferencias from './interferencias/index.js';
 
-const JUEGOS = [tr3s, mentevacuna];
+const JUEGOS = [tr3s, mentevacuna, interferencias];
 
 // Juegos previstos que todavia no estan implementados. Aparecen en el lobby
 // en gris para que se vea por donde va la cosa.

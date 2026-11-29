@@ -139,8 +139,11 @@ io.on('connection', (socket) => {
     const sala = salaActual();
     if (!sala || !socket.data.jugadorId) return responder(cb, { ok: false });
     try {
+      // Hay acciones que solo cambian lo que ve quien las hace, como ir
+      // guardando un dibujo a medias. Esas no se reenvian a toda la sala.
+      const callada = sala.juego?.accionesCalladas?.includes(accion?.tipo);
       sala.accionDeJuego(socket.data.jugadorId, accion);
-      difundir(sala);
+      if (!callada) difundir(sala);
       responder(cb, { ok: true });
     } catch (err) {
       console.error('[juego:accion]', err);

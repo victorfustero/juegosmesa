@@ -1,0 +1,311 @@
+// Interferencias - el telefono escacharrado con dibujos, al estilo de
+// Gartic Phone o Drawphone.
+//
+// Cada jugador empieza una cadena escribiendo una frase. En el paso siguiente
+// otro jugador dibuja esa frase sin verla escrita; en el siguiente, un tercero
+// escribe lo que cree que es el dibujo, y asi hasta que la cadena da la vuelta.
+// Al final se van enseñando las cadenas enteras para ver el destrozo.
+//
+// Todos juegan a la vez, cada uno en una cadena distinta: en el paso k, el
+// jugador que ocupa la posicion i se encarga de la cadena (i - k). Asi nadie
+// espera a nadie y nadie repite cadena.
+
+const DURACIONES = [60, 90, 120, 180];
+
+// Los dibujos viajan como trazos, no como imagenes: pesan mucho menos, se ven
+// nitidos en cualquier pantalla y permiten deshacer.
+const MAX_TRAZOS = 400;
+const MAX_PUNTOS = 1200;
+
+function limpiarTrazos(trazos) {
+  if (!Array.isArray(trazos)) return [];
+  return trazos.slice(0, MAX_TRAZOS).map((t) => ({
+    c: Math.max(0, Math.min(11, Math.round(Number(t?.c) || 0))),
+    w: Math.max(0, Math.min(3, Math.round(Number(t?.w) || 0))),
+    p: (Array.isArray(t?.p) ? t.p : [])
+      .slice(0, MAX_PUNTOS)
+      .map((v) => Math.max(0, Math.min(1, Math.round(Number(v) * 1000) / 1000 || 0))),
+  })).filter((t) => t.p.length >= 2);
+}
+
+function tipoDePaso(paso) {
+  return paso % 2 === 0 ? 'texto' : 'dibujo';
+}
+
+function segundosDe(estado, paso) {
+  return tipoDePaso(paso) === 'dibujo'
+    ? estado.config.duracion
+    : Math.max(30, Math.round(estado.config.duracion / 2));
+}
+
+// Que cadena le toca a cada jugador en el paso actual.
+function cadenaDe(estado, jugadorId) {
+  const i = estado.orden.indexOf(jugadorId);
+  if (i < 0) return -1;
+  const n = estado.orden.length;
+  return ((i - estado.paso) % n + n) % n;
+}
+
+function abrirPaso(estado) {
+  estado.fase = 'turno';
+  estado.entregas = {};
+  estado.finPaso = Date.now() + segundosDe(estado, estado.paso) * 1000;
+}
+
+// Guarda lo que haya hecho cada uno y pasa al siguiente eslabon.
+function cerrarPaso(estado, api) {
+  const tipo = tipoDePaso(estado.paso);
+
+  for (const jugadorId of estado.orden) {
+    const cadena = cadenaDe(estado, jugadorId);
+    if (cadena < 0) continue;
+    const entrega = estado.entregas[jugadorId] ?? {};
+    estado.cadenas[cadena].pasos[estado.paso] = tipo === 'texto'
+      ? { tipo, autor: jugadorId, texto: String(entrega.texto ?? '').trim().slice(0, 120) }
+      : { tipo, autor: jugadorId, trazos: limpiarTrazos(entrega.trazos) };
+  }
+
+  estado.paso += 1;
+  if (estado.paso >= estado.orden.length) {
+    estado.fase = 'presentacion';
+    estado.presentacion = { cadena: 0, hasta: 1 };
+    estado.finPaso = null;
+  } else {
+    abrirPaso(estado);
+  }
+}
+
+// -------------------------------------------------------------------- modulo
+
+const interferencias = {
+  id: 'interferencias',
+  nombre: 'Interferencias',
+  descripcion: 'El teléfono escacharrado con dibujos: escribes una frase, otro la dibuja, otro adivina qué es y así hasta que no queda nada en pie.',
+  minJugadores: 3,
+  maxJugadores: 10,
+  disponible: true,
+  accionesCalladas: ['guardar'],
+
+  configPorDefecto: { duracion: 90 },
+
+  opcionesConfig: [
+    { clave: 'duracion', etiqueta: 'Segundos para dibujar', tipo: 'opciones', valores: DURACIONES },
+  ],
+
+  normalizarConfig(config = {}) {
+    const base = { ...interferencias.configPorDefecto, ...config };
+    base.duracion = DURACIONES.includes(Number(base.duracion)) ? Number(base.duracion) : 90;
+    return base;
+  },
+
+  crear(jugadores, config) {
+    const orden = jugadores.map((j) => j.id);
+    const estado = {
+      config: interferencias.normalizarConfig(config),
+      orden,
+      paso: 0,
+      cadenas: orden.map((id) => ({ origen: id, pasos: [] })),
+      entregas: {},
+      presentacion: null,
+    };
+    abrirPaso(estado);
+    return estado;
+  },
+
+  vencimiento(estado) {
+    if (estado.pausado) return null;
+    return estado.fase === 'turno' ? estado.finPaso : null;
+  },
+
+  tick(estado, api) {
+    if (estado.fase === 'turno' && Date.now() >= estado.finPaso) cerrarPaso(estado, api);
+  },
+
+  accion(estado, jugadorId, accion, api) {
+    const esAnfitrion = api.esAnfitrion(jugadorId);
+    const deAnfitrion = ['pausa', 'reanudar', 'terminarPartida'];
+    if (estado.pausado && !deAnfitrion.includes(accion?.tipo)) return;
+
+    switch (accion?.tipo) {
+      // Se guarda sobre la marcha, para no perder el trabajo si se corta.
+      case 'guardar': {
+        if (estado.fase !== 'turno' || cadenaDe(estado, jugadorId) < 0) return;
+        const entrega = estado.entregas[jugadorId] ?? {};
+        if (entrega.listo) return;
+        if (tipoDePaso(estado.paso) === 'texto') entrega.texto = String(accion.texto ?? '').slice(0, 120);
+        else entrega.trazos = limpiarTrazos(accion.trazos);
+        estado.entregas[jugadorId] = entrega;
+        return;
+      }
+
+      case 'listo': {
+        if (estado.fase !== 'turno' || cadenaDe(estado, jugadorId) < 0) return;
+        const entrega = estado.entregas[jugadorId] ?? {};
+        if (tipoDePaso(estado.paso) === 'texto') {
+          entrega.texto = String(accion.texto ?? entrega.texto ?? '').slice(0, 120);
+          if (!entrega.texto.trim()) return;
+        } else {
+          if (accion.trazos) entrega.trazos = limpiarTrazos(accion.trazos);
+          if (!entrega.trazos?.length) return;
+        }
+        entrega.listo = true;
+        estado.entregas[jugadorId] = entrega;
+
+        const faltan = api.jugadoresConectados()
+          .filter((j) => cadenaDe(estado, j.id) >= 0 && !estado.entregas[j.id]?.listo);
+        if (faltan.length === 0) cerrarPaso(estado, api);
+        return;
+      }
+
+      case 'seguir': {
+        if (estado.fase !== 'turno') return;
+        const entrega = estado.entregas[jugadorId];
+        if (entrega) entrega.listo = false;
+        return;
+      }
+
+      case 'avanzar': {
+        if (estado.fase !== 'presentacion' || !esAnfitrion) return;
+        const p = estado.presentacion;
+        const largo = estado.cadenas[p.cadena].pasos.length;
+        if (p.hasta < largo) { p.hasta += 1; return; }
+        if (p.cadena < estado.cadenas.length - 1) {
+          p.cadena += 1;
+          p.hasta = 1;
+          return;
+        }
+        estado.fase = 'final';
+        return;
+      }
+
+      case 'retroceder': {
+        if (estado.fase !== 'presentacion' || !esAnfitrion) return;
+        const p = estado.presentacion;
+        if (p.hasta > 1) { p.hasta -= 1; return; }
+        if (p.cadena > 0) {
+          p.cadena -= 1;
+          p.hasta = estado.cadenas[p.cadena].pasos.length;
+        }
+        return;
+      }
+
+      case 'verCadena': {
+        if (estado.fase !== 'final') return;
+        const i = Number(accion.cadena);
+        if (!Number.isInteger(i) || i < 0 || i >= estado.cadenas.length) return;
+        estado.fase = 'presentacion';
+        estado.presentacion = { cadena: i, hasta: estado.cadenas[i].pasos.length };
+        return;
+      }
+
+      case 'revancha': {
+        if (estado.fase !== 'final' || !esAnfitrion) return;
+        const orden = api.jugadores().map((j) => j.id);
+        estado.orden = orden;
+        estado.cadenas = orden.map((id) => ({ origen: id, pasos: [] }));
+        estado.paso = 0;
+        estado.presentacion = null;
+        abrirPaso(estado);
+        return;
+      }
+
+      case 'pausa': {
+        if (!esAnfitrion || estado.pausado || estado.fase !== 'turno') return;
+        estado.pausado = true;
+        estado.pausadoDesde = Date.now();
+        return;
+      }
+
+      case 'reanudar': {
+        if (!esAnfitrion || !estado.pausado) return;
+        if (estado.finPaso) estado.finPaso += Date.now() - estado.pausadoDesde;
+        estado.pausado = false;
+        estado.pausadoDesde = null;
+        return;
+      }
+
+      case 'terminarPartida': {
+        if (!esAnfitrion || estado.fase === 'final') return;
+        estado.pausado = false;
+        estado.pausadoDesde = null;
+        // Si se corta a medias se enseña lo que haya salido hasta ahora.
+        estado.cortada = estado.fase === 'turno';
+        estado.fase = 'final';
+        return;
+      }
+
+      default:
+    }
+  },
+
+  estadoPublico(estado, jugadorId, jugadores) {
+    const nombres = Object.fromEntries(jugadores.map((j) => [j.id, j.nombre]));
+    const base = {
+      fase: estado.fase,
+      paso: estado.paso,
+      pasos: estado.orden.length,
+      pausado: Boolean(estado.pausado),
+      pausadoDesde: estado.pausadoDesde ?? null,
+      cortada: Boolean(estado.cortada),
+      enLaPartida: estado.orden.includes(jugadorId),
+    };
+
+    if (estado.fase === 'turno') {
+      const cadena = cadenaDe(estado, jugadorId);
+      const anterior = cadena >= 0 && estado.paso > 0
+        ? estado.cadenas[cadena].pasos[estado.paso - 1]
+        : null;
+      const mia = estado.entregas[jugadorId] ?? {};
+
+      return {
+        ...base,
+        tipo: tipoDePaso(estado.paso),
+        segundos: segundosDe(estado, estado.paso),
+        finPaso: estado.finPaso,
+        anterior: anterior
+          ? { tipo: anterior.tipo, texto: anterior.texto, trazos: anterior.trazos, autor: nombres[anterior.autor] }
+          : null,
+        miTexto: mia.texto ?? '',
+        misTrazos: mia.trazos ?? null,
+        heTerminado: Boolean(mia.listo),
+        listos: jugadores.filter((j) => estado.entregas[j.id]?.listo).map((j) => j.id),
+        esperando: estado.orden.filter((id) => !estado.entregas[id]?.listo),
+      };
+    }
+
+    if (estado.fase === 'presentacion') {
+      const { cadena, hasta } = estado.presentacion;
+      return {
+        ...base,
+        presentacion: {
+          cadena,
+          total: estado.cadenas.length,
+          hasta,
+          largo: estado.cadenas[cadena].pasos.length,
+          origen: nombres[estado.cadenas[cadena].origen],
+          pasos: estado.cadenas[cadena].pasos.slice(0, hasta).map((p) => ({
+            ...p, autor: nombres[p.autor] ?? 'Alguien',
+          })),
+        },
+      };
+    }
+
+    return {
+      ...base,
+      resumen: estado.cadenas.map((c, i) => ({
+        indice: i,
+        origen: nombres[c.origen] ?? 'Alguien',
+        frase: c.pasos[0]?.texto ?? '',
+        final: c.pasos[c.pasos.length - 1]?.texto ?? null,
+        largo: c.pasos.length,
+      })),
+    };
+  },
+
+  // Este juego no lleva marcador: no se gana, se sobrevive.
+  puntuaciones() {
+    return {};
+  },
+};
+
+export default interferencias;

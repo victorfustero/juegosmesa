@@ -2,8 +2,9 @@
 
 import tr3s from './juegos/tr3s.js';
 import mentevacuna from './juegos/mentevacuna.js';
+import interferencias from './juegos/interferencias.js';
 
-const RENDERIZADORES = { tr3s, mentevacuna };
+const RENDERIZADORES = { tr3s, mentevacuna, interferencias };
 
 const $ = (sel) => document.querySelector(sel);
 const socket = io({ transports: ['websocket', 'polling'] });

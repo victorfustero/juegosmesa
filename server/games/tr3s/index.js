@@ -220,6 +220,7 @@ const tr3s = {
   minJugadores: 1,
   maxJugadores: 8,
   disponible: true,
+  accionesCalladas: ['palabra'],
 
   // bonus: puntos extra por terminar, por orden de llegada. Solo el primero.
   configPorDefecto: { rondas: 3, duracion: 120, modo: 'facil', bonus: [2] },
