@@ -221,7 +221,8 @@ const tr3s = {
   maxJugadores: 8,
   disponible: true,
 
-  configPorDefecto: { rondas: 3, duracion: 120, modo: 'facil', bonus: [3, 2, 1] },
+  // bonus: puntos extra por terminar, por orden de llegada. Solo el primero.
+  configPorDefecto: { rondas: 3, duracion: 120, modo: 'facil', bonus: [2] },
 
   opcionesConfig: [
     { clave: 'rondas', etiqueta: 'Rondas', tipo: 'numero', min: 1, max: 10 },
@@ -241,7 +242,7 @@ const tr3s = {
     base.rondas = Math.min(10, Math.max(1, Math.round(Number(base.rondas) || 3)));
     base.duracion = DURACIONES.includes(Number(base.duracion)) ? Number(base.duracion) : 120;
     base.modo = MODOS[base.modo] ? base.modo : 'facil';
-    base.bonus = [3, 2, 1];
+    base.bonus = [2];
     delete base.dificultad; // nombre viejo, antes de que la cuadricula fuese solo consonantes
     return base;
   },

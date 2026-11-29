@@ -19,6 +19,10 @@
 
 * { box-sizing: border-box; }
 
+/* Varias reglas de aquí fijan un display propio, que gana al del navegador y
+   deja visible lo marcado con hidden. Esto lo zanja de una vez. */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
@@ -525,19 +529,6 @@ li.ausente { opacity: 0.5; }
 .linea.enfocada { border-color: var(--acento); }
 .linea .bola { width: 30px; height: 30px; font-size: 0.95rem; }
 
-.nota-bono {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 11px 13px;
-  border-radius: 11px;
-  background: rgba(255, 201, 77, 0.09);
-  border: 1px solid rgba(255, 201, 77, 0.3);
-  font-size: 0.86rem;
-  line-height: 1.4;
-  color: var(--texto-suave);
-}
-.nota-bono .bola { flex: 0 0 auto; }
 
 .pista {
   margin: 0;

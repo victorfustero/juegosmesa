@@ -145,21 +145,34 @@ function bolaPuntos(puntos) {
   return nodo('span', `bola bola-${valor}`, String(valor));
 }
 
-function leyendaPuntos() {
+function leyenda(filas) {
   const caja = nodo('div', 'leyenda');
-  const filas = [
-    [3, 'en orden y alguien más la ha escrito'],
-    [2, 'las 3 letras en orden'],
-    [1, 'las 3 letras, desordenadas'],
-    [0, 'le faltan letras o el grupo la ha rechazado'],
-  ];
-  for (const [puntos, texto] of filas) {
+  for (const [etiqueta, texto, clase] of filas) {
     const fila = nodo('div', 'leyenda-fila');
-    fila.append(bolaPuntos(puntos));
+    fila.append(nodo('span', `bola ${clase}`, String(etiqueta)));
     fila.append(nodo('span', null, texto));
     caja.append(fila);
   }
   return caja;
+}
+
+// La puntuación, a la vista mientras se escribe.
+function leyendaPartida(bonus) {
+  return leyenda([
+    [1, 'si la palabra lleva las 3 consonantes', 'bola-1'],
+    [2, 'si además van en ese orden', 'bola-2'],
+    [3, 'si van en orden y alguien más escribe la misma', 'bola-3'],
+    [`+${bonus}`, 'si acabas el primero con las 6', 'bola-bono'],
+  ]);
+}
+
+function leyendaResultados() {
+  return leyenda([
+    [3, 'en orden y alguien más la ha escrito', 'bola-3'],
+    [2, 'las 3 consonantes en orden', 'bola-2'],
+    [1, 'las 3 consonantes, desordenadas', 'bola-1'],
+    [0, 'le faltan letras o el grupo la ha rechazado', 'bola-0'],
+  ]);
 }
 
 // Botonera que solo ve el anfitrión: parar el reloj o cortar la partida.
@@ -300,16 +313,7 @@ function montarEscribiendo(contenedor, estado, acciones) {
     if (escritas > 0) avisoFin.hidden = true;
   }
 
-  const pista = nodo('p', 'pista',
-    'En la cuadrícula solo hay consonantes: las vocales las pones tú. '
-    + 'Cada palabra debe llevar las 3 letras de su línea.');
-
-  const bono = juego.bonus ?? [3, 2, 1];
-  const notaBono = nodo('div', 'nota-bono');
-  notaBono.append(nodo('span', 'bola bola-bono', `+${bono[0]}`));
-  notaBono.append(nodo('span', null,
-    `si eres el primero en terminar con las 6 palabras válidas. `
-    + `El 2.º se lleva +${bono[1]} y el 3.º +${bono[2]}.`));
+  const puntuacion = leyendaPartida(juego.bonus?.[0] ?? 2);
 
   const banner = bannerPausa();
   const controles = controlesAnfitrion(estado, acciones);
@@ -320,8 +324,7 @@ function montarEscribiendo(contenedor, estado, acciones) {
       tiempo.caja,
       banner,
       tarjeta(grid),
-      tarjeta(...grupos, pista),
-      notaBono,
+      tarjeta(...grupos, puntuacion),
       botonFin,
       avisoFin,
       botonSeguir,
@@ -583,7 +586,7 @@ function montarResultados(contenedor, estado, acciones) {
       }
       detalle.append(bloque);
     }
-    partes.push(tarjeta(nodo('h2', 'titulo-seccion', 'Palabra a palabra'), detalle, leyendaPuntos()));
+    partes.push(tarjeta(nodo('h2', 'titulo-seccion', 'Palabra a palabra'), detalle, leyendaResultados()));
 
     if (resultados.bonos.length) {
       const lista = nodo('div');

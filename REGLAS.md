@@ -41,9 +41,10 @@ La web oficial no detalla estos puntos, así que aquí se han resuelto así:
   escriben la misma palabra *para la misma fila o columna*.
 - **[casa] Se ignoran mayúsculas y tildes.** `canción` y `cancion` son la misma
   palabra. La `ñ` sí se distingue de la `n`.
-- **[casa] Bono por terminar: +3, +2 y +1** para el primero, el segundo y el
-  tercero en pulsar *Ya he terminado*, y **solo si sus 6 palabras son válidas**.
-  Quien pulsa con una palabra inválida se queda sin bono.
+- **[casa] Bono por terminar: +2** para el primero en pulsar *Ya he terminado*,
+  y **solo si sus 6 palabras son válidas**. Quien pulsa con una palabra
+  inválida, o con menos de 6, se queda sin bono. El segundo y el tercero no
+  cobran nada.
 - **[casa] Mínimo 3 letras por palabra.**
 - **[casa] En la cuadrícula solo salen consonantes.** Con vocales de por medio
   la partida se vuelve demasiado fácil, así que las vocales quedan libres para
