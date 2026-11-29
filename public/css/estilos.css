@@ -93,20 +93,6 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
   box-shadow: var(--sombra);
 }
 
-.separador {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--texto-suave);
-  font-size: 0.82rem;
-}
-.separador::before, .separador::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--borde);
-}
-
 /* ---------------------------------------------------------------- controles */
 
 .campo { display: block; margin-bottom: 12px; }
@@ -1180,3 +1166,9 @@ body.con-hoja { overflow: hidden; }
   text-align: center;
   box-shadow: var(--sombra);
 }
+
+/* --- portada: o creas sala o entras en la de otro ----------------------- */
+
+.opciones.dos { margin-bottom: 14px; }
+.opciones.dos .opcion { flex: 1 1 0; padding: 13px 8px; }
+#camino-crear-cuerpo .pista { margin: 0 0 12px; }

@@ -370,6 +370,20 @@ function pedirNombre() {
   return nombre;
 }
 
+// En la portada se elige camino: o montas sala o entras en la de otro.
+function elegirCamino(cual) {
+  const crear = cual === 'crear';
+  $('#camino-crear').classList.toggle('elegida', crear);
+  $('#camino-unirse').classList.toggle('elegida', !crear);
+  $('#camino-crear-cuerpo').hidden = !crear;
+  $('#camino-unirse-cuerpo').hidden = crear;
+  $('#aviso-inicio').hidden = true;
+  if (!crear && !$('#entrada-codigo').value) $('#entrada-codigo').focus();
+}
+
+$('#camino-crear').addEventListener('click', () => elegirCamino('crear'));
+$('#camino-unirse').addEventListener('click', () => elegirCamino('unirse'));
+
 $('#boton-crear').addEventListener('click', () => {
   const nombre = pedirNombre();
   if (!nombre) return;
@@ -452,7 +466,9 @@ $('#entrada-nombre').value = almacen.nombre;
 
 const salaEnUrl = new URLSearchParams(location.search).get('sala');
 if (salaEnUrl) {
+  // Si llega por el enlace de otro, lo suyo es que vea ya el hueco del codigo.
   $('#entrada-codigo').value = salaEnUrl.toUpperCase().slice(0, 4);
+  elegirCamino('unirse');
   history.replaceState(null, '', location.pathname);
 }
 

@@ -22,23 +22,32 @@
 
     <div class="tarjeta">
       <label class="campo">
-        <span>Tu nombre</span>
+        <span>¿Cómo te llamas?</span>
         <input id="entrada-nombre" type="text" maxlength="16" autocomplete="nickname"
-               placeholder="Cómo te llaman" enterkeyhint="done">
+               placeholder="Tu nombre" enterkeyhint="done">
       </label>
-      <button class="boton principal grande" id="boton-crear">Crear una sala</button>
     </div>
 
-    <div class="separador"><span>o únete a una</span></div>
-
     <div class="tarjeta">
-      <label class="campo">
-        <span>Código de la sala</span>
-        <input id="entrada-codigo" class="codigo-entrada" type="text" maxlength="4"
-               inputmode="text" autocapitalize="characters" autocomplete="off"
-               spellcheck="false" placeholder="ABCD" enterkeyhint="go">
-      </label>
-      <button class="boton grande" id="boton-unirse">Unirme</button>
+      <div class="opciones dos" id="elige-camino">
+        <button class="opcion elegida" type="button" id="camino-crear">Crear una sala</button>
+        <button class="opcion" type="button" id="camino-unirse">Unirme a una</button>
+      </div>
+
+      <div id="camino-crear-cuerpo">
+        <p class="pista">Te damos un código de 4 letras para que se lo pases a los demás.</p>
+        <button class="boton principal grande" id="boton-crear">Crear la sala</button>
+      </div>
+
+      <div id="camino-unirse-cuerpo" hidden>
+        <label class="campo">
+          <span>Código de la sala</span>
+          <input id="entrada-codigo" class="codigo-entrada" type="text" maxlength="4"
+                 inputmode="text" autocapitalize="characters" autocomplete="off"
+                 spellcheck="false" placeholder="ABCD" enterkeyhint="go">
+        </label>
+        <button class="boton principal grande" id="boton-unirse">Entrar en la sala</button>
+      </div>
     </div>
 
     <p class="aviso" id="aviso-inicio" hidden></p>
