@@ -74,14 +74,34 @@ function barraSuperior(juego, extra) {
   return { barra, reloj: r };
 }
 
+// Cuadricula con los numeros de linea alrededor, como en el juego de mesa:
+// 1-2-3 a la izquierda de cada fila y 4-5-6 encima de cada columna.
 function cuadriculaDe(juego) {
   const grid = nodo('div', 'cuadricula');
-  const celdas = juego.cuadricula.map((letra) => {
-    const c = nodo('div', 'celda', letra);
-    grid.append(c);
-    return c;
-  });
-  return { grid, celdas };
+  const celdas = [];
+  const marcas = [];
+
+  const marca = (lineaId, numero, flecha, clase) => {
+    const caja = nodo('div', 'rotulo ' + clase);
+    caja.append(nodo('span', 'num-grande', String(numero)));
+    caja.append(nodo('span', 'flecha', flecha));
+    marcas[lineaId] = caja;
+    return caja;
+  };
+
+  grid.append(nodo('div', 'esquina'));
+  for (let c = 0; c < 3; c++) grid.append(marca(3 + c, 4 + c, '▾', 'rotulo-col'));
+
+  for (let f = 0; f < 3; f++) {
+    grid.append(marca(f, 1 + f, '▸', 'rotulo-fila'));
+    for (let c = 0; c < 3; c++) {
+      const i = f * 3 + c;
+      celdas[i] = nodo('div', 'celda', juego.cuadricula[i]);
+      grid.append(celdas[i]);
+    }
+  }
+
+  return { grid, celdas, marcas };
 }
 
 // Botonera que solo ve el anfitrion: parar el reloj o cortar la partida.
@@ -145,7 +165,11 @@ function montarEscribiendo(contenedor, estado, acciones) {
   const relleno = nodo('div');
   progreso.append(relleno);
 
-  const { grid, celdas } = cuadriculaDe(juego);
+  const { grid, celdas, marcas } = cuadriculaDe(juego);
+  const apagarResaltado = () => {
+    for (const c of celdas) c.classList.remove('marcada');
+    for (const m of marcas) m.classList.remove('marcada');
+  };
 
   const entradas = [];
   const grupos = [
@@ -181,12 +205,13 @@ function montarEscribiendo(contenedor, estado, acciones) {
 
       input.addEventListener('focus', () => {
         fila.classList.add('enfocada');
-        for (const c of celdas) c.classList.remove('marcada');
+        apagarResaltado();
         for (const i of linea.celdas) celdas[i].classList.add('marcada');
+        marcas[id]?.classList.add('marcada');
       });
       input.addEventListener('blur', () => {
         fila.classList.remove('enfocada');
-        for (const c of celdas) c.classList.remove('marcada');
+        apagarResaltado();
         enviarPalabra(id, input.value, acciones, true);
       });
       input.addEventListener('input', () => {

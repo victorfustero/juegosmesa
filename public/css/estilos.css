@@ -368,16 +368,48 @@ li.ausente { opacity: 0.5; }
 
 .cuadricula {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 30px repeat(3, 1fr);
   gap: 8px;
+  align-items: center;
   margin: 0 auto;
-  max-width: 300px;
+  max-width: 330px;
 }
+
+/* Numeros de linea alrededor de la cuadricula: 1-2-3 a la izquierda de las
+   filas y 4-5-6 encima de las columnas, como en el tablero del juego. */
+.rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.rotulo-col { flex-direction: column; }
+.num-grande {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--tarjeta-alta);
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  font-size: 0.92rem;
+  font-weight: 800;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.flecha { color: var(--texto-suave); font-size: 0.72rem; line-height: 1; }
+.rotulo.marcada .num-grande {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #241c00;
+}
+.rotulo.marcada .flecha { color: var(--acento); }
+
 .celda {
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  font-size: clamp(1.8rem, 11vw, 2.6rem);
+  font-size: clamp(1.6rem, 9.5vw, 2.4rem);
   font-weight: 800;
   text-transform: uppercase;
   background: linear-gradient(180deg, #f6efdd, #e2d6ba);
