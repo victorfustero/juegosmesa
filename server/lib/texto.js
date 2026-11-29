@@ -53,3 +53,20 @@ export function letrasEnOrden(palabra, letras) {
   }
   return false;
 }
+
+// Clave para agrupar respuestas escritas a mano: sin mayusculas, sin tildes,
+// sin signos y sin el articulo de delante, que "el Madrid" y "Madrid" son lo
+// mismo. A diferencia de normalizar(), aqui se conservan los espacios y los
+// numeros, porque las respuestas pueden ser de varias palabras.
+export function clave(texto) {
+  return String(texto ?? '')
+    .toLowerCase()
+    .replace(/ñ/g, MARCA_ENYE)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(new RegExp(MARCA_ENYE, 'g'), 'ñ')
+    .replace(/[^a-z0-9ñ ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(el|la|los|las|un|una|unos|unas) /, '');
+}

@@ -4,11 +4,15 @@ Plataforma para jugar a juegos de mesa cortos desde el móvil. Uno crea una
 **sala**, pasa el código de 4 caracteres y el resto se une. Todo pasa en el
 navegador: no hay que instalar nada.
 
+Las reglas de cada juego se leen también desde la propia web, tocando *Reglas*
+en el lobby o el nombre del juego en la portada: son estos mismos ficheros.
+
 Juegos disponibles:
 
 - **TR3S** — [reglas](REGLAS-TR3S.md)
 - **Mente Vacuna** — [reglas](REGLAS-MENTEVACUNA.md)
 - **Interferencias** — [reglas](REGLAS-INTERFERENCIAS.md)
+- **Unánimo** — [reglas](REGLAS-UNANIMO.md)
 
 ## Arrancar
 
@@ -55,6 +59,9 @@ server/
   games/
     registro.js         catálogo de juegos
     tr3s/               el juego TR3S (reglas + bolsa de letras)
+    mentevacuna/        Mente Vacuna (reglas + banco de preguntas)
+    interferencias/     Interferencias
+    unanimo/            Unánimo (reglas + lista de temas)
   data/palabras.txt     diccionario (no versionado)
 public/
   index.html            las tres pantallas: inicio, lobby y juego
@@ -62,9 +69,12 @@ public/
   js/app.js             identidad, salas, lobby
   js/ui.js              piezas de interfaz comunes a todos los juegos
   js/lienzo.js          lienzo de dibujo a dedo, por trazos
+  js/markdown.js        pinta las reglas de cada juego en la pantalla
   js/juegos/tr3s.js     pantallas de TR3S
   js/juegos/mentevacuna.js      pantallas de Mente Vacuna
   js/juegos/interferencias.js   pantallas de Interferencias
+  js/juegos/unanimo.js          pantallas de Unánimo
+REGLAS-*.md             las reglas de cada juego, en markdown
 scripts/
   descargar-diccionario.mjs
 ```
@@ -98,11 +108,14 @@ Cada juego es un módulo con una interfaz fija. El esqueleto está documentado e
 El lobby, las salas, la reconexión, el marcador y los ajustes ya te los da la
 plataforma: el módulo solo se ocupa de su juego.
 
+Escribe sus reglas en un `REGLAS-TUJUEGO.md` en la raíz y decláralo en el
+módulo con `reglas: 'REGLAS-TUJUEGO.md'`. El servidor lo sirve en
+`/api/reglas/tujuego` y la web lo enseña tal cual, así que las reglas se
+escriben una vez y valen para GitHub y para el móvil.
+
 Si tu juego manda cambios muy a menudo que solo afectan a quien los hace (ir
 guardando un dibujo, por ejemplo), ponlos en `accionesCalladas` para que el
 servidor no reenvíe el estado a toda la sala por cada uno.
-
-Pendiente y previsto: **Unánimo**.
 
 ## Publicarlo en internet
 

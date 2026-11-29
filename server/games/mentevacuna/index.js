@@ -13,6 +13,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { clave } from '../../lib/texto.js';
+
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const DURACIONES = [20, 30, 45, 60, 90];
 const METAS = [5, 8, 10, 15];
@@ -20,21 +22,6 @@ const METAS = [5, 8, 10, 15];
 const { preguntas: PREGUNTAS } = JSON.parse(
   fs.readFileSync(path.join(AQUI, 'preguntas.json'), 'utf8'),
 );
-
-// Clave para agrupar respuestas: sin mayusculas, sin tildes, sin signos y sin
-// el articulo de delante, que "el Madrid" y "Madrid" son lo mismo.
-function clave(texto) {
-  return String(texto ?? '')
-    .toLowerCase()
-    .replace(/ñ/g, '\u0001')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/\u0001/g, 'ñ')
-    .replace(/[^a-z0-9ñ ]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^(el|la|los|las|un|una|unos|unas) /, '');
-}
 
 function barajar(array) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -157,6 +144,7 @@ const mentevacuna = {
   minJugadores: 3,
   maxJugadores: 12,
   disponible: true,
+  reglas: 'REGLAS-MENTEVACUNA.md',
   accionesCalladas: ['respuesta'],
 
   configPorDefecto: { meta: 8, duracion: 45 },

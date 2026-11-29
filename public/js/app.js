@@ -3,8 +3,10 @@
 import tr3s from './juegos/tr3s.js';
 import mentevacuna from './juegos/mentevacuna.js';
 import interferencias from './juegos/interferencias.js';
+import unanimo from './juegos/unanimo.js';
+import pintarMarkdown from './markdown.js';
 
-const RENDERIZADORES = { tr3s, mentevacuna, interferencias };
+const RENDERIZADORES = { tr3s, mentevacuna, interferencias, unanimo };
 
 const $ = (sel) => document.querySelector(sel);
 const socket = io({ transports: ['websocket', 'polling'] });
@@ -50,6 +52,53 @@ export function nombreDe(jugadorId) {
   return estado?.jugadores.find((j) => j.id === jugadorId)?.nombre ?? 'Alguien';
 }
 
+// ----------------------------------------------------------------- reglas
+
+// Las reglas de cada juego se sirven en markdown y se pintan aqui mismo, para
+// poder consultarlas sin salir de la partida. Se guardan una vez pedidas.
+const reglasGuardadas = new Map();
+let reglasDe = null;
+
+function abrirReglas(juego) {
+  reglasDe = juego.id;
+  $('#titulo-reglas').textContent = juego.nombre;
+  $('#hoja-reglas').hidden = false;
+  $('#hoja-reglas').scrollTop = 0;
+  document.body.classList.add('con-hoja');
+
+  const cuerpo = $('#texto-reglas');
+  const guardado = reglasGuardadas.get(juego.id);
+  if (guardado) return pintarMarkdown(cuerpo, guardado, { saltarTitulo: true });
+
+  cuerpo.replaceChildren(nodo('p', 'pista', 'Cargando las reglas…'));
+  fetch(`/api/reglas/${juego.id}`)
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+    .then((texto) => {
+      reglasGuardadas.set(juego.id, texto);
+      if (reglasDe === juego.id) pintarMarkdown(cuerpo, texto, { saltarTitulo: true });
+    })
+    .catch(() => {
+      if (reglasDe === juego.id) {
+        cuerpo.replaceChildren(nodo('p', 'aviso', 'No se han podido cargar las reglas.'));
+      }
+    });
+  return undefined;
+}
+
+function cerrarReglas() {
+  reglasDe = null;
+  $('#hoja-reglas').hidden = true;
+  document.body.classList.remove('con-hoja');
+}
+
+function botonReglas(juego) {
+  const b = nodo('button', 'boton-reglas', 'Reglas');
+  b.type = 'button';
+  b.title = `Reglas de ${juego.nombre}`;
+  b.addEventListener('click', (e) => { e.stopPropagation(); abrirReglas(juego); });
+  return b;
+}
+
 // ---------------------------------------------------------------- pantallas
 
 function mostrarPantalla(cual) {
@@ -70,6 +119,9 @@ function pintar() {
     mostrarPantalla('juego');
     pintarJuego();
   }
+  // Las dudas de reglas salen jugando, no en el lobby.
+  $('#boton-dudas').hidden = estado.fase === 'lobby'
+    || !catalogo.find((j) => j.id === estado.juegoId)?.reglas;
 }
 
 // -------------------------------------------------------------------- lobby
@@ -94,6 +146,7 @@ function pintarLobby() {
 
   const selector = $('#selector-juegos');
   selector.replaceChildren(...catalogo.map((juego) => {
+    const fila = nodo('div', 'juego-fila');
     const boton = nodo('button', 'juego' + (juego.id === estado.juegoId ? ' elegido' : ''));
     boton.type = 'button';
     boton.disabled = !juego.disponible || !estado.soyAnfitrion;
@@ -105,7 +158,9 @@ function pintarLobby() {
         if (!r?.ok) avisar('#aviso-lobby', r?.error);
       });
     });
-    return boton;
+    fila.append(boton);
+    if (juego.reglas) fila.append(botonReglas(juego));
+    return fila;
   }));
 
   pintarConfig();
@@ -271,6 +326,14 @@ $('#boton-empezar').addEventListener('click', () => {
   });
 });
 
+$('#boton-dudas').addEventListener('click', () => {
+  const juego = catalogo.find((j) => j.id === estado?.juegoId);
+  if (juego) abrirReglas(juego);
+});
+$('#boton-cerrar-reglas').addEventListener('click', cerrarReglas);
+$('#boton-cerrar-reglas-pie').addEventListener('click', cerrarReglas);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && reglasDe) cerrarReglas(); });
+
 $('#boton-salir').addEventListener('click', () => {
   socket.emit('sala:salir', {}, () => {
     almacen.codigo = null;
@@ -306,8 +369,18 @@ fetch('/api/juegos')
   .then((r) => r.json())
   .then((datos) => {
     catalogo = datos.juegos ?? [];
-    $('#lista-juegos-inicio').replaceChildren(...catalogo.map((j) =>
-      nodo('li', j.disponible ? 'activo' : '', j.nombre)));
+    $('#lista-juegos-inicio').replaceChildren(...catalogo.map((j) => {
+      const li = nodo('li', j.disponible ? 'activo' : '');
+      if (!j.reglas) {
+        li.textContent = j.nombre;
+        return li;
+      }
+      const b = nodo('button', 'enlace-juego', j.nombre);
+      b.type = 'button';
+      b.addEventListener('click', () => abrirReglas(j));
+      li.append(b);
+      return li;
+    }));
     if (estado) pintar();
   })
   .catch(() => {});

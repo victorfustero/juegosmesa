@@ -84,6 +84,7 @@ const interferencias = {
   minJugadores: 3,
   maxJugadores: 10,
   disponible: true,
+  reglas: 'REGLAS-INTERFERENCIAS.md',
   accionesCalladas: ['guardar'],
 
   configPorDefecto: { duracion: 90 },

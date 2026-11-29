@@ -44,7 +44,7 @@
     <p class="aviso" id="aviso-inicio" hidden></p>
 
     <footer class="pie">
-      <p>Juegos disponibles</p>
+      <p>Juegos disponibles · toca uno para leer sus reglas</p>
       <ul class="lista-juegos" id="lista-juegos-inicio"></ul>
     </footer>
   </section>
@@ -86,6 +86,21 @@
   <section class="pantalla" id="pantalla-juego" hidden>
     <div id="contenedor-juego"></div>
   </section>
+
+  <button class="boton-dudas" id="boton-dudas" hidden title="Ver las reglas">?</button>
+
+  <!-- -------------------------------------------------------------- reglas -->
+  <div class="hoja" id="hoja-reglas" hidden>
+    <header class="hoja-cabecera">
+      <div>
+        <p class="etiqueta">Reglas del juego</p>
+        <p class="hoja-titulo" id="titulo-reglas"></p>
+      </div>
+      <button class="boton pequeno" id="boton-cerrar-reglas">Cerrar</button>
+    </header>
+    <div class="markdown" id="texto-reglas"></div>
+    <button class="boton grande" id="boton-cerrar-reglas-pie">Cerrar las reglas</button>
+  </div>
 
   <div class="desconectado" id="aviso-conexion" hidden>Sin conexión con el servidor. Reintentando...</div>
 

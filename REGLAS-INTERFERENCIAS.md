@@ -1,4 +1,4 @@
-# Interferencias — reglas tal y como están implementadas
+# Interferencias
 
 El teléfono escacharrado con dibujos, en la línea de
 [Drawphone](https://drawphone.tannerkrewson.com/), Gartic Phone o Telestrations.
@@ -69,6 +69,3 @@ El lienzo tiene 12 colores, 4 grosores, deshacer y borrar todo. El blanco de la
 paleta hace de goma, porque el fondo es blanco. Mientras dibujas se va
 guardando solo cada segundo y medio, así que si se corta la conexión o se acaba
 el tiempo no se pierde el trabajo.
-
-El código del lienzo está en `public/js/lienzo.js`, aparte del juego, por si
-otro juego quiere dibujar también.

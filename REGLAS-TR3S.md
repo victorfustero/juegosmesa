@@ -1,4 +1,4 @@
-# TR3S — reglas tal y como están implementadas
+# TR3S
 
 TR3S es un juego de Eloi Pujadas editado por [Brain Picnic](https://brainpicnic.com/tr3s/).
 De 1 a 8 jugadores, 15 minutos, a partir de 8 años. Esta implementación sigue las
@@ -58,8 +58,7 @@ La web oficial no detalla estos puntos, así que aquí se han resuelto así:
   | Normal | todas: las anteriores más `f g h j ñ q v x y z` |
 
   En los dos casos las cantidades siguen la frecuencia de cada consonante en
-  castellano, para que no salgan cuadrículas absurdas. Ver
-  `server/games/tr3s/letras.js`.
+  castellano, para que no salgan cuadrículas absurdas.
 - **[casa] Nunca sale una cuadrícula imposible.** Al repartir se comprueba
   contra el diccionario que las 6 líneas tengan al menos una palabra posible.
 - **[casa] Se puede cerrar con menos de 6 palabras.** Pulsar *Ya he terminado*

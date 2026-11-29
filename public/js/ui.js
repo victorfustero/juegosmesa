@@ -82,6 +82,13 @@ export function panelJugadores(estado, titulo, insignia) {
   return tarjeta(nodo('h2', 'titulo-seccion', titulo), lista);
 }
 
+// Una lista de nombres como se dice en castellano: "Ana, Bea y Caro".
+export function enumerar(cosas) {
+  const lista = [...cosas];
+  if (lista.length <= 1) return lista.join('');
+  return `${lista.slice(0, -1).join(', ')} y ${lista[lista.length - 1]}`;
+}
+
 export function bannerPausa() {
   return nodo('div', 'banner banner-pausa', 'Partida en pausa');
 }

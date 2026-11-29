@@ -1,5 +1,6 @@
 // Servidor de la plataforma: sirve la web y lleva las salas por websocket.
 
+import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -7,11 +8,12 @@ import express from 'express';
 import { Server } from 'socket.io';
 
 import { Salas } from './salas.js';
-import { catalogo } from './games/registro.js';
+import { catalogo, obtenerJuego } from './games/registro.js';
 import { cargarDiccionario, hayDiccionario } from './lib/diccionario.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const PUBLICO = path.join(AQUI, '..', 'public');
+const RAIZ = path.join(AQUI, '..');
+const PUBLICO = path.join(RAIZ, 'public');
 const PUERTO = Number(process.env.PORT) || 3000;
 
 cargarDiccionario();
@@ -19,6 +21,16 @@ cargarDiccionario();
 const app = express();
 app.use(express.static(PUBLICO, { extensions: ['html'] }));
 app.get('/api/juegos', (_req, res) => res.json({ juegos: catalogo(), diccionario: hayDiccionario() }));
+// Las reglas de cada juego, en markdown, para poder leerlas desde la propia web.
+// El nombre del fichero sale del modulo del juego, nunca de la peticion.
+app.get('/api/reglas/:id', (req, res) => {
+  const juego = obtenerJuego(req.params.id);
+  if (!juego?.reglas) return res.status(404).type('text/plain').send('Ese juego no tiene reglas escritas');
+  fs.readFile(path.join(RAIZ, juego.reglas), 'utf8', (err, texto) => {
+    if (err) return res.status(500).type('text/plain').send('No se han podido leer las reglas');
+    res.type('text/markdown; charset=utf-8').send(texto);
+  });
+});
 app.get('/api/salud', (_req, res) => res.json({ ok: true, salas: salas.salas.size }));
 
 const servidor = http.createServer(app);

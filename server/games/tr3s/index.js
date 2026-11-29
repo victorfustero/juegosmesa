@@ -220,6 +220,7 @@ const tr3s = {
   minJugadores: 1,
   maxJugadores: 8,
   disponible: true,
+  reglas: 'REGLAS-TR3S.md',
   accionesCalladas: ['palabra'],
 
   // bonus: puntos extra por terminar, por orden de llegada. Solo el primero.

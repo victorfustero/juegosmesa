@@ -12,20 +12,20 @@
 //   estadoPublico(estado, jugadorId, jugadores)
 //   alEntrarJugador(estado, jugadorId)   [opcional]
 //   puntuaciones(estado) -> { jugadorId: puntos }
+//   reglas            [opcional] fichero markdown con las reglas del juego
 //
 // api = { jugadores(), esAnfitrion(id) }
 
 import tr3s from './tr3s/index.js';
 import mentevacuna from './mentevacuna/index.js';
 import interferencias from './interferencias/index.js';
+import unanimo from './unanimo/index.js';
 
-const JUEGOS = [tr3s, mentevacuna, interferencias];
+const JUEGOS = [tr3s, mentevacuna, interferencias, unanimo];
 
 // Juegos previstos que todavia no estan implementados. Aparecen en el lobby
 // en gris para que se vea por donde va la cosa.
-export const PROXIMAMENTE = [
-  { id: 'unanimo', nombre: 'Unánimo', descripcion: 'Escribe palabras relacionadas con un tema y puntúa por coincidir.' },
-];
+export const PROXIMAMENTE = [];
 
 export const juegos = new Map(JUEGOS.map((j) => [j.id, j]));
 
@@ -44,6 +44,7 @@ export function catalogo() {
       opcionesConfig: j.opcionesConfig,
       configPorDefecto: j.configPorDefecto,
       disponible: true,
+      reglas: Boolean(j.reglas),
     })),
     ...PROXIMAMENTE.map((j) => ({ ...j, disponible: false })),
   ];

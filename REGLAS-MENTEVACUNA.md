@@ -1,4 +1,4 @@
-# Mente Vacuna — reglas tal y como están implementadas
+# Mente Vacuna
 
 Adaptación de **Herd Mentality**, a partir de la versión española
 [Mentalidad Vacuna](https://trivialidades.infinityfreeapp.com/mentevacuna/).

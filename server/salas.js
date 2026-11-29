@@ -131,8 +131,11 @@ export class Sala {
   elegirJuego(juegoId, config) {
     const juego = obtenerJuego(juegoId);
     if (!juego) throw new Error('Ese juego no existe todavía');
+    // Al cambiar de juego se empieza con los ajustes de fabrica del nuevo: los
+    // del anterior no tienen por que significar lo mismo aqui.
+    const base = config ?? (juegoId === this.juegoId ? this.config : undefined);
     this.juegoId = juegoId;
-    this.config = juego.normalizarConfig(config ?? this.config);
+    this.config = juego.normalizarConfig(base);
     this.ultimaActividad = Date.now();
   }
 
