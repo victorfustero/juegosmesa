@@ -21,8 +21,9 @@ import mentevacuna from './mentevacuna/index.js';
 import interferencias from './interferencias/index.js';
 import unanimo from './unanimo/index.js';
 import farsante from './farsante/index.js';
+import justone from './justone/index.js';
 
-const JUEGOS = [tr3s, mentevacuna, interferencias, unanimo, farsante];
+const JUEGOS = [tr3s, mentevacuna, interferencias, unanimo, farsante, justone];
 
 // Juegos previstos que todavia no estan implementados. Aparecen en el lobby
 // en gris para que se vea por donde va la cosa.

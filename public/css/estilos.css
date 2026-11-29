@@ -1116,3 +1116,21 @@ body.con-hoja { overflow: hidden; }
   background: rgba(95, 211, 160, 0.1);
   border-color: rgba(95, 211, 160, 0.4);
 }
+
+/* --- Just One: como acaba cada carta ------------------------------------ */
+
+.banner-acierto {
+  color: var(--exito);
+  background: rgba(95, 211, 160, 0.1);
+  border-color: rgba(95, 211, 160, 0.4);
+}
+.banner-fallo {
+  color: var(--fallo);
+  background: rgba(244, 121, 127, 0.12);
+  border-color: rgba(244, 121, 127, 0.4);
+}
+.banner-neutro {
+  color: var(--texto-suave);
+  background: var(--fondo-alto);
+  border-color: var(--borde);
+}

@@ -14,6 +14,7 @@ Juegos disponibles:
 - **Interferencias** — [reglas](REGLAS-INTERFERENCIAS.md)
 - **Unánimo** — [reglas](REGLAS-UNANIMO.md)
 - **El Farsante** — [reglas](REGLAS-FARSANTE.md)
+- **Just One** — [reglas](REGLAS-JUSTONE.md)
 
 ## Arrancar
 
@@ -65,6 +66,7 @@ server/
     interferencias/     Interferencias
     unanimo/            Unánimo (reglas + lista de temas)
     farsante/           El Farsante (reglas + categorias y palabras)
+    justone/            Just One (reglas + lista de palabras)
   data/palabras.txt     diccionario (no versionado)
 public/
   index.html            las tres pantallas: inicio, lobby y juego
@@ -78,6 +80,7 @@ public/
   js/juegos/interferencias.js   pantallas de Interferencias
   js/juegos/unanimo.js          pantallas de Unánimo
   js/juegos/farsante.js         pantallas de El Farsante
+  js/juegos/justone.js          pantallas de Just One
 REGLAS-*.md             las reglas de cada juego, en markdown
 scripts/
   descargar-diccionario.mjs

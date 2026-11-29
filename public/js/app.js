@@ -5,9 +5,10 @@ import mentevacuna from './juegos/mentevacuna.js';
 import interferencias from './juegos/interferencias.js';
 import unanimo from './juegos/unanimo.js';
 import farsante from './juegos/farsante.js';
+import justone from './juegos/justone.js';
 import pintarMarkdown from './markdown.js';
 
-const RENDERIZADORES = { tr3s, mentevacuna, interferencias, unanimo, farsante };
+const RENDERIZADORES = { tr3s, mentevacuna, interferencias, unanimo, farsante, justone };
 
 const $ = (sel) => document.querySelector(sel);
 const socket = io({ transports: ['websocket', 'polling'] });

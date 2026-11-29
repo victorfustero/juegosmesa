@@ -20,6 +20,19 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SEGUNDOS = [20, 30, 45, 60];
 const METAS = [3, 5, 7];
 
+// La meta se puede fijar a mano, pero por defecto la pone el propio juego:
+// con mucha gente cada ronda da 2 puntos como mucho a una persona, asi que
+// 5 puntos se quedan cortos y la partida se hace de risa.
+const META_AUTO = 'auto';
+const JUGADORES_MUCHOS = 8;
+const META_MUCHOS = 7;
+const META_POCOS = 5;
+
+function metaPara(config, cuantos) {
+  if (config.meta !== META_AUTO) return config.meta;
+  return cuantos >= JUGADORES_MUCHOS ? META_MUCHOS : META_POCOS;
+}
+
 // Dos vueltas a la mesa, como en el juego de mesa.
 const VUELTAS = 2;
 const SEGUNDOS_ADIVINAR = 60;
@@ -143,7 +156,7 @@ function terminarRonda(estado, api, { pillado, acertada }) {
   estado.finAdivinar = null;
 
   const mejor = Math.max(0, ...jugadores.map((j) => estado.puntos[j.id] ?? 0));
-  if (mejor >= estado.config.meta) {
+  if (mejor >= estado.meta) {
     estado.ganadores = jugadores.filter((j) => (estado.puntos[j.id] ?? 0) === mejor).map((j) => j.id);
     estado.fase = 'final';
   }
@@ -160,16 +173,25 @@ const farsante = {
   disponible: true,
   reglas: 'REGLAS-FARSANTE.md',
 
-  configPorDefecto: { meta: 5, segundos: 30 },
+  configPorDefecto: { meta: META_AUTO, segundos: 30 },
 
   opcionesConfig: [
-    { clave: 'meta', etiqueta: 'Puntos para ganar', tipo: 'opciones', valores: METAS },
+    {
+      clave: 'meta',
+      etiqueta: 'Puntos para ganar',
+      tipo: 'opciones',
+      valores: [META_AUTO, ...METAS],
+      etiquetas: { [META_AUTO]: 'Automático' },
+      ayudas: {
+        [META_AUTO]: `Con ${JUGADORES_MUCHOS} jugadores o más hacen falta ${META_MUCHOS} puntos; con menos, ${META_POCOS}.`,
+      },
+    },
     { clave: 'segundos', etiqueta: 'Segundos por trazo', tipo: 'opciones', valores: SEGUNDOS },
   ],
 
   normalizarConfig(config = {}) {
     const base = { ...farsante.configPorDefecto, ...config };
-    base.meta = METAS.includes(Number(base.meta)) ? Number(base.meta) : 5;
+    base.meta = METAS.includes(Number(base.meta)) ? Number(base.meta) : META_AUTO;
     base.segundos = SEGUNDOS.includes(Number(base.segundos)) ? Number(base.segundos) : 30;
     return base;
   },
@@ -178,11 +200,13 @@ const farsante = {
     const estado = {
       config: farsante.normalizarConfig(config),
       ronda: 1,
+      meta: 0,
       mazo: barajar(PARES.map((_, i) => i)),
       puntos: Object.fromEntries(jugadores.map((j) => [j.id, 0])),
       falso: null,
       ganadores: null,
     };
+    estado.meta = metaPara(estado.config, jugadores.length);
     nuevaRonda(estado, jugadores);
     return estado;
   },
@@ -284,6 +308,8 @@ const farsante = {
         estado.puntos = Object.fromEntries(api.jugadores().map((j) => [j.id, 0]));
         estado.ganadores = null;
         estado.cortada = false;
+        // Puede haber entrado o salido gente: la meta automatica se recalcula.
+        estado.meta = metaPara(estado.config, api.jugadores().length);
         nuevaRonda(estado, api.jugadores());
         return;
       }
@@ -336,7 +362,7 @@ const farsante = {
     const base = {
       fase: estado.fase,
       ronda: estado.ronda,
-      meta: estado.config.meta,
+      meta: estado.meta,
       segundos: estado.config.segundos,
       categoria: estado.categoria,
       orden: estado.orden,

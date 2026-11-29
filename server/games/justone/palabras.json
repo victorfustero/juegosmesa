@@ -1,0 +1,82 @@
+{
+  "credito": "Palabras escritas para esta plataforma, no son las de ninguna edicion del juego.",
+  "palabras": [
+    "perro", "gato", "caballo", "vaca", "gallina", "oveja", "cerdo", "elefante", "jirafa", "canguro",
+    "pingüino", "tiburón", "delfín", "ballena", "pulpo", "cangrejo", "abeja", "mosquito", "hormiga", "araña",
+    "serpiente", "cocodrilo", "murciélago", "ardilla", "mono", "león", "tigre", "oso", "lobo", "zorro",
+    "erizo", "camello", "mariposa", "caracol", "rana", "búho", "pavo real", "dinosaurio", "unicornio", "dragón",
+
+    "chocolate", "pizza", "paella", "tortilla de patatas", "croqueta", "jamón", "queso", "aceituna", "gazpacho", "churros",
+    "turrón", "helado", "sandía", "limón", "ajo", "pimiento", "lentejas", "arroz", "pan", "mantequilla",
+    "miel", "mostaza", "palomitas", "chicle", "caramelo", "tarta", "flan", "galleta", "café", "cerveza",
+    "vino", "sangría", "horchata", "leche", "huevo frito", "bocadillo", "hamburguesa", "sushi", "sopa", "ensalada",
+    "patata", "tomate", "cebolla", "plátano", "fresa", "naranja", "uva", "melón", "aguacate", "almendra",
+
+    "almohada", "colchón", "manta", "espejo", "escoba", "fregona", "plancha", "lavadora", "nevera", "microondas",
+    "tostadora", "cafetera", "batidora", "sartén", "cuchillo", "tenedor", "cuchara", "vaso", "taza", "botella",
+    "sacacorchos", "tijeras", "aguja", "hilo", "botón", "cremallera", "percha", "peine", "champú", "jabón",
+    "toalla", "papel higiénico", "bañera", "grifo", "enchufe", "bombilla", "vela", "linterna", "despertador", "calendario",
+    "llave", "cerradura", "buzón", "felpudo", "alfombra", "cortina", "persiana", "radiador", "ventilador", "escalera",
+    "martillo", "destornillador", "taladro", "clavo", "tornillo", "pegamento", "cinta adhesiva",
+
+    "móvil", "ordenador", "teclado", "ratón", "pantalla", "cargador", "auriculares", "altavoz", "cámara de fotos", "impresora",
+    "mando a distancia", "consola", "videojuego", "wifi", "contraseña", "emoji", "selfi", "robot", "dron", "satélite",
+    "cohete", "pila", "pendrive", "código de barras", "antena", "ascensor", "cajero", "código QR",
+
+    "bicicleta", "moto", "camión", "autobús", "tren", "metro", "tranvía", "avión", "helicóptero", "barco",
+    "submarino", "globo aerostático", "patinete", "monopatín", "trineo", "ambulancia", "taxi", "gasolinera", "aeropuerto", "estación",
+    "autopista", "túnel", "puente", "rotonda", "semáforo", "peaje", "maleta", "mapa", "brújula",
+
+    "playa", "montaña", "desierto", "selva", "isla", "volcán", "cueva", "río", "cascada", "lago",
+    "bosque", "castillo", "faro", "iglesia", "museo", "biblioteca", "colegio", "hospital", "cárcel", "mercado",
+    "supermercado", "farmacia", "peluquería", "panadería", "bar", "restaurante", "hotel", "camping", "circo", "zoo",
+    "parque", "piscina", "gimnasio", "estadio", "cine", "teatro", "discoteca", "sótano", "desván", "balcón",
+    "garaje", "tejado", "chimenea", "pirámide", "iglú", "tienda de campaña", "molino", "acueducto", "noria", "montaña rusa",
+
+    "España", "París", "Egipto", "Japón", "Italia", "Brasil", "Australia", "China", "México", "Alaska",
+    "Sáhara", "Himalaya", "Amazonas", "Venecia", "Nueva York", "Londres", "Roma", "Hollywood", "Torre Eiffel", "Coliseo",
+    "Muralla china", "Estatua de la Libertad", "Taj Mahal", "Machu Picchu", "Polo Norte", "Luna", "Marte", "Saturno", "galaxia", "meteorito",
+
+    "Papá Noel", "Drácula", "Frankenstein", "momia", "pirata", "vaquero", "caballero", "vikingo", "faraón", "gladiador",
+    "astronauta", "payaso", "mago", "bruja", "hada", "duende", "sirena", "ogro", "zombi", "fantasma",
+    "superhéroe", "Tarzán", "Robin Hood", "Caperucita", "Pinocho", "Cenicienta", "Don Quijote", "Sherlock Holmes", "Mona Lisa", "Shakespeare",
+    "Einstein", "Napoleón", "Cleopatra", "Mozart", "Picasso", "Dalí", "Cristóbal Colón", "Beethoven", "King Kong", "yeti",
+    "extraterrestre", "Reyes Magos",
+
+    "fútbol", "baloncesto", "tenis", "pádel", "golf", "boxeo", "ajedrez", "dominó", "parchís", "dados",
+    "puzle", "cometa", "columpio", "tobogán", "comba", "piñata", "carnaval", "cumpleaños", "boda", "feria",
+    "fuegos artificiales", "maratón", "olimpiadas", "karaoke", "penalti", "portero", "árbitro", "medalla", "trofeo", "chándal",
+
+    "amor", "miedo", "suerte", "pesadilla", "secreto", "mentira", "broma", "risa", "hipo", "estornudo",
+    "bostezo", "cosquillas", "ronquido", "resaca", "vértigo", "insomnio", "hambre", "sed", "silencio", "eco",
+    "sombra", "gravedad", "infinito", "futuro", "infancia", "vacaciones", "lunes", "domingo", "invierno", "verano",
+    "siesta", "atasco", "propina", "rebajas", "lotería", "herencia", "multa", "examen", "recreo", "deberes",
+    "mudanza", "despedida", "aniversario", "jubilación",
+
+    "ombligo", "codo", "rodilla", "ceja", "pestaña", "lengua", "muela", "barba", "bigote", "cicatriz",
+    "lunar", "peca", "arruga", "fiebre", "tos", "vacuna", "tirita", "escayola", "muleta", "gafas",
+    "lentillas", "esqueleto", "huella dactilar", "corazón", "cerebro", "sangre", "pelo", "uña", "sudor", "lágrima",
+
+    "lluvia", "nieve", "granizo", "niebla", "viento", "tormenta", "relámpago", "trueno", "arcoíris", "eclipse",
+    "estrella fugaz", "terremoto", "tsunami", "huracán", "avalancha", "inundación", "ola", "espuma", "burbuja", "arena",
+    "barro", "hielo", "vapor", "humo", "ceniza", "lava", "fuego", "chispa", "sol", "marea",
+
+    "cactus", "girasol", "palmera", "seta", "trébol", "rosa", "margarita", "hiedra", "musgo", "bonsái",
+    "olivo", "bellota", "piña", "semilla", "espina", "polen", "hierbabuena", "perejil",
+
+    "guitarra", "piano", "tambor", "violín", "trompeta", "gaita", "acordeón", "arpa", "flauta", "castañuelas",
+    "maracas", "micrófono", "partitura", "ópera", "flamenco", "villancico", "orquesta", "coro", "pincel", "acuarela",
+    "escultura", "grafiti", "tatuaje", "cómic", "novela", "poema", "diccionario", "periódico", "revista", "telescopio",
+    "microscopio", "lupa", "imán", "prismáticos",
+
+    "sombrero", "gorra", "bufanda", "guante", "calcetín", "zapatilla", "bota", "chancla", "tacón", "corbata",
+    "cinturón", "tirantes", "delantal", "pijama", "bañador", "biquini", "abrigo", "chubasquero", "paraguas", "mochila",
+    "bolso", "cartera", "anillo", "pulsera", "collar", "pendiente", "corona", "antifaz", "disfraz", "uniforme",
+    "armadura", "capa", "peluca", "casco",
+
+    "cartero", "bombero", "policía", "ladrón", "juez", "torero", "pastor", "pescador", "carnicero", "panadero",
+    "cocinero", "camarero", "piloto", "azafata", "socorrista", "entrenador", "profesor", "médico", "enfermera", "veterinario",
+    "dentista", "abogado", "fontanero", "electricista", "albañil", "basurero", "jardinero", "minero", "soldado", "marinero",
+    "monje", "suegra", "vecino", "jefe", "becario", "niñera"
+  ]
+}

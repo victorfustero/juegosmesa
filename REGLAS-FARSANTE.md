@@ -28,7 +28,9 @@ el farsante; si pintas demasiado, se lo pones fácil.
 | Le pillan pero acierta la palabra | **2** para el farsante |
 | Le pillan y falla | **1** para cada uno de los demás |
 
-Gana el primero que llega a la meta (3, 5 o 7 puntos, lo elige el anfitrión).
+Gana el primero que llega a la meta. Por defecto la pone el propio juego:
+**7 puntos si sois 8 o más** y 5 si sois menos. El anfitrión puede fijarla a
+mano en 3, 5 o 7.
 
 ## La votación
 
@@ -69,6 +71,11 @@ en las cartas y no dibuja. Aquí sobra:
 - **[casa] Quien entra a mitad de ronda mira**, y entra en la siguiente.
 - **[casa] Empate al final**: si dos llegan a la meta con los mismos puntos,
   ganan los dos.
+- **[casa] La meta sube sola con mucha gente**: cada ronda reparte 2 puntos a
+  una persona o 1 a cada artista, así que cuantos más seáis, más tarda en
+  llegar alguien a la meta... pero también sale el farsante menos veces. Con 8
+  o más jugadores hacen falta 7 puntos, que es lo que da para que a cada uno le
+  toque hacer de farsante alguna vez.
 
 ## Los temas
 
