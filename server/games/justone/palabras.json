@@ -1,5 +1,6 @@
 {
   "credito": "Palabras escritas para esta plataforma, no son las de ninguna edicion del juego.",
+  "nota": "La ampliacion de 2026 sale de mirar un mazo casero ajeno para ver QUE CLASE de palabras nos faltaban (acciones, materiales, medidas, sensaciones, nombres propios), no cuales: las palabras siguen siendo nuestras y adaptadas a Espana.",
   "palabras": [
     "perro", "gato", "caballo", "vaca", "gallina", "oveja", "cerdo", "elefante", "jirafa", "canguro",
     "pingüino", "tiburón", "delfín", "ballena", "pulpo", "cangrejo", "abeja", "mosquito", "hormiga", "araña",
@@ -77,6 +78,30 @@
     "cartero", "bombero", "policía", "ladrón", "juez", "torero", "pastor", "pescador", "carnicero", "panadero",
     "cocinero", "camarero", "piloto", "azafata", "socorrista", "entrenador", "profesor", "médico", "enfermera", "veterinario",
     "dentista", "abogado", "fontanero", "electricista", "albañil", "basurero", "jardinero", "minero", "soldado", "marinero",
-    "monje", "suegra", "vecino", "jefe", "becario", "niñera"
+    "monje", "suegra", "vecino", "jefe", "becario", "niñera",
+
+    "dormir", "roncar", "bostezar", "estornudar", "silbar", "susurrar", "gritar", "soplar", "masticar", "tragar",
+    "parpadear", "aplaudir", "bailar", "nadar", "bucear", "escalar", "saltar", "tropezar", "resbalar", "empujar",
+    "abrazar", "esconderse", "madrugar", "esperar", "perderse", "mudarse", "fregar", "planchar", "regatear", "tararear",
+    "adelantar", "frenar", "apuntar", "mentir", "copiar", "soñar", "olvidar", "prometer",
+
+    "acero", "madera", "cristal", "goma", "seda", "lana", "corcho", "mármol", "plástico", "cartón",
+    "cemento", "alambre", "cuerda", "terciopelo", "purpurina", "esparto", "cera", "yeso", "latón", "papel de plata",
+
+    "minuto", "kilómetro", "euro", "céntimo", "docena", "litro", "kilo", "grado", "siglo", "década",
+    "madrugada", "mediodía", "hora punta", "cuenta atrás",
+
+    "olor", "sabor", "ruido", "peso", "equilibrio", "prisa", "pereza", "envidia", "vergüenza", "orgullo",
+    "nostalgia", "aburrimiento", "caos", "orden", "costumbre", "casualidad", "castigo", "premio", "excusa", "rumor",
+    "manía", "cosquilleo", "déjà vu", "puntería", "paciencia",
+
+    "Newton", "Galileo", "Darwin", "Marie Curie", "Leonardo da Vinci", "Velázquez", "Goya", "Cervantes", "Frida Kahlo", "Julio César",
+    "Hércules", "Moisés", "Noé", "Juana de Arco", "Rey Arturo", "Tutankamón", "Gaudí", "Severo Ochoa", "Hipatia", "Aníbal",
+
+    "Sevilla", "Bilbao", "Mallorca", "Canarias", "Santiago de Compostela", "Gibraltar", "Camino de Santiago", "Semana Santa", "San Fermín", "Nochevieja",
+    "Feria de Abril", "Fallas", "La Alhambra", "El Prado", "Pirineos", "Guggenheim", "Mezquita de Córdoba",
+
+    "bandera", "himno", "frontera", "aduana", "huelga", "batalla", "imperio", "virus", "receta", "factura",
+    "alquiler", "sorteo", "ensayo", "estreno", "portada", "titular"
   ]
 }

@@ -75,5 +75,9 @@ número del 1 al 5 sin verlas. Aquí no hace falta:
 
 ## Las palabras
 
-Las **582 palabras** son propias, escritas para esta plataforma: no son las de
-ninguna edición del juego.
+Las **732 palabras** son propias, escritas para esta plataforma: no son las de
+ninguna edición del juego. Hay de todo a propósito, porque una lista solo de
+objetos se queda corta: cosas (*pulpo*, *tostadora*), acciones (*roncar*,
+*regatear*), materiales (*corcho*, *terciopelo*), sensaciones (*envidia*,
+*pereza*), medidas (*kilómetro*, *década*), gente (*Cervantes*, *Marie Curie*)
+y sitios y fiestas de aquí (*Mallorca*, *San Fermín*).
