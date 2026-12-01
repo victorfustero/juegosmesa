@@ -39,6 +39,22 @@ ipconfig | Select-String IPv4
 
 Si Windows pregunta por el cortafuegos, hay que permitir Node en redes privadas.
 
+### Probar tú solo
+
+Quien eres se guarda en el navegador, así que dos pestañas del mismo sitio son
+el mismo jugador. Para hacer de varios y ver todas las pantallas sin reunir a
+nadie, añade `?yo=` a la dirección con lo que quieras detrás:
+
+```
+http://localhost:3000/?yo=1
+http://localhost:3000/?yo=2
+http://localhost:3000/?yo=3
+```
+
+Cada pestaña es un jugador distinto, con su nombre y sus puntos, y lo dice en
+el título de la pestaña y debajo del logo. Aguanta recargas. Vale igual en el
+móvil o en la versión publicada.
+
 ### Diccionario
 
 `npm run diccionario` descarga una lista de palabras en castellano y la deja en

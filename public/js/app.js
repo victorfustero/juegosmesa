@@ -13,13 +13,23 @@ const RENDERIZADORES = { tr3s, mentevacuna, interferencias, unanimo, farsante, j
 const $ = (sel) => document.querySelector(sel);
 const socket = io({ transports: ['websocket', 'polling'] });
 
+// Quien eres se guarda en el navegador, asi que dos pestañas del mismo sitio
+// son el mismo jugador. Con ?yo=2 en la direccion se guarda aparte, y asi uno
+// puede abrir varias pestañas y hacer de varios jugadores para probar.
+const yoAparte = (new URLSearchParams(location.search).get('yo') ?? '')
+  .replace(/[^a-zA-Z0-9]/g, '').slice(0, 8);
+const llave = (nombre) => (yoAparte ? `${nombre}:${yoAparte}` : nombre);
+
 const almacen = {
-  get nombre() { return localStorage.getItem('jm:nombre') ?? ''; },
-  set nombre(v) { localStorage.setItem('jm:nombre', v); },
-  get jugadorId() { return localStorage.getItem('jm:jugadorId') ?? null; },
-  set jugadorId(v) { if (v) localStorage.setItem('jm:jugadorId', v); },
-  get codigo() { return sessionStorage.getItem('jm:codigo') ?? null; },
-  set codigo(v) { if (v) sessionStorage.setItem('jm:codigo', v); else sessionStorage.removeItem('jm:codigo'); },
+  get nombre() { return localStorage.getItem(llave('jm:nombre')) ?? ''; },
+  set nombre(v) { localStorage.setItem(llave('jm:nombre'), v); },
+  get jugadorId() { return localStorage.getItem(llave('jm:jugadorId')) ?? null; },
+  set jugadorId(v) { if (v) localStorage.setItem(llave('jm:jugadorId'), v); },
+  get codigo() { return sessionStorage.getItem(llave('jm:codigo')) ?? null; },
+  set codigo(v) {
+    if (v) sessionStorage.setItem(llave('jm:codigo'), v);
+    else sessionStorage.removeItem(llave('jm:codigo'));
+  },
 };
 
 let estado = null;        // ultimo snapshot del servidor
@@ -481,7 +491,15 @@ if (salaEnUrl) {
   // Si llega por el enlace de otro, lo suyo es que vea ya el hueco del codigo.
   $('#entrada-codigo').value = salaEnUrl.toUpperCase().slice(0, 4);
   elegirCamino('unirse');
-  history.replaceState(null, '', location.pathname);
+  // Se quita el código de la barra de direcciones, pero el ?yo= se queda: si
+  // no, la pestaña perdería su identidad al recargar.
+  history.replaceState(null, '', location.pathname + (yoAparte ? `?yo=${yoAparte}` : ''));
+}
+
+// Al abrir varias pestañas para probar conviene saber cuál es cuál.
+if (yoAparte) {
+  document.title = `Juegos de mesa · ${yoAparte}`;
+  $('.marca').append(nodo('p', 'insignia gris', `prueba · identidad ${yoAparte}`));
 }
 
 fetch('/api/juegos')
