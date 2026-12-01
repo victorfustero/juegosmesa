@@ -1004,13 +1004,13 @@ body.con-hoja { overflow: hidden; }
 
 /* ---------------------------------------------------------- El Farsante */
 
-.tema-secreto { text-align: center; padding: 18px 16px; }
-.tema-secreto .etiqueta { margin-bottom: 8px; }
-.tema-secreto h1 { font-size: 1.35rem; font-weight: 750; line-height: 1.25; }
+.tema-secreto { text-align: center; padding: 11px 14px; }
+.tema-secreto .etiqueta { margin-bottom: 2px; font-size: 0.66rem; }
+.tema-secreto h1 { font-size: 1.05rem; font-weight: 750; line-height: 1.25; }
 
 .palabra-secreta {
-  margin-top: 14px;
-  padding: 12px;
+  margin-top: 8px;
+  padding: 7px 10px;
   border-radius: 11px;
   background: rgba(95, 211, 160, 0.1);
   border: 1px solid rgba(95, 211, 160, 0.35);
@@ -1018,11 +1018,11 @@ body.con-hoja { overflow: hidden; }
   flex-direction: column;
   gap: 4px;
 }
-.palabra-secreta strong { font-size: 1.7rem; font-weight: 800; color: var(--exito); }
+.palabra-secreta strong { font-size: 1.25rem; font-weight: 800; color: var(--exito); }
 
 .soy-farsante {
-  margin-top: 14px;
-  padding: 12px;
+  margin-top: 8px;
+  padding: 7px 10px;
   border-radius: 11px;
   background: rgba(244, 121, 127, 0.12);
   border: 1px solid rgba(244, 121, 127, 0.45);
@@ -1030,7 +1030,7 @@ body.con-hoja { overflow: hidden; }
   flex-direction: column;
   gap: 5px;
 }
-.soy-farsante strong { font-size: 1.3rem; font-weight: 800; color: var(--fallo); }
+.soy-farsante strong { font-size: 1.1rem; font-weight: 800; color: var(--fallo); }
 .soy-farsante span { color: var(--texto-suave); font-size: 0.88rem; line-height: 1.4; }
 
 .punto-color {
@@ -1233,3 +1233,13 @@ body.con-hoja { overflow: hidden; }
 .plegable > summary::after { content: " \203A"; display: inline-block; transform: rotate(90deg); }
 .plegable[open] > summary::after { transform: rotate(-90deg); }
 .plegable .leyenda { margin-top: 0; padding-top: 0; padding-bottom: 12px; }
+
+/* A quien le toca dibujar se le dice bien claro. */
+.banner-turno {
+  color: var(--acento);
+  background: rgba(255, 201, 77, 0.14);
+  border-color: rgba(255, 201, 77, 0.5);
+  text-align: center;
+}
+.banner-turno strong { font-size: 1.25rem; }
+.banner-espera { color: var(--texto-suave); background: var(--fondo-alto); border-color: var(--borde); text-align: center; }

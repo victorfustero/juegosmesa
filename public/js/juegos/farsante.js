@@ -97,13 +97,17 @@ function montarDibujando(contenedor, estado, acciones) {
   const juego = estado.juego;
   const vuelta = Math.floor(juego.turno / juego.orden.length) + 1;
   const meToca = juego.turnoDe === estado.yo;
-  // Quien dibuja va en la cabecera, pegada arriba: asi se ve el reloj y de
-  // quien es el turno sin tener que bajar.
-  const tiempo = cabeceraTiempo(`Vuelta ${vuelta}/${juego.vueltas} · `
-    + (meToca ? 'te toca' : acciones.nombreDe(juego.turnoDe)));
+  const tiempo = cabeceraTiempo(`Vuelta ${vuelta} de ${juego.vueltas}`);
   const banner = bannerPausa();
 
-  const partes = [tiempo.caja, banner, tarjetaTema(juego)];
+  // Lo primero de todo, y bien grande: de quien es el turno. Pasaba
+  // desapercibido en una linea pequeña de la cabecera.
+  const turno = nodo('div', `banner ${meToca ? 'banner-turno' : 'banner-espera'}`);
+  turno.append(nodo('strong', null, meToca
+    ? '✏️ Te toca a ti'
+    : `Dibuja ${acciones.nombreDe(juego.turnoDe)}`));
+
+  const partes = [tiempo.caja, banner, turno, tarjetaTema(juego)];
 
   let lienzo = null;
   let listo = null;
