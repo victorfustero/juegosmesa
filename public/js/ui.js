@@ -82,6 +82,24 @@ export function panelJugadores(estado, titulo, insignia) {
   return tarjeta(nodo('h2', 'titulo-seccion', titulo), lista);
 }
 
+// Los mismos jugadores pero en una tira de chips, para cuando solo hace falta
+// ver de un vistazo quien ha terminado y quien no. `marca` devuelve
+// { clase, nota } para cada uno.
+export function panelJugadoresCompacto(estado, marca) {
+  const tira = nodo('div', 'tira-jugadores');
+  for (const j of estado.jugadores) {
+    const m = marca?.(j) ?? {};
+    const clases = ['chip-jugador', m.clase, j.conectado ? '' : 'ausente'];
+    const chip = nodo('span', clases.filter(Boolean).join(' '));
+    chip.append(nodo('span', null, j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
+    if (m.nota) chip.append(nodo('span', 'chip-nota', m.nota));
+    tira.append(chip);
+  }
+  const caja = nodo('div', 'tarjeta tarjeta-fina');
+  caja.append(tira);
+  return caja;
+}
+
 // Una lista de nombres como se dice en castellano: "Ana, Bea y Caro".
 export function enumerar(cosas) {
   const lista = [...cosas];

@@ -3,8 +3,8 @@
 // solo ve las que han quedado en pie.
 
 import {
-  nodo, tarjeta, boton, cabeceraTiempo, panelJugadores,
-  bannerPausa, controlesAnfitrion, pintarReloj, leyenda, enumerar,
+  nodo, tarjeta, boton, cabeceraTiempo, panelJugadoresCompacto,
+  bannerPausa, controlesAnfitrion, pintarReloj, enumerar,
 } from '../ui.js';
 
 let montaje = null;
@@ -22,17 +22,25 @@ const MOTIVOS = {
 };
 
 // Cómo va el equipo: esto no es cada uno a lo suyo, el tanteo es de todos.
+// En dos columnas, que son cuatro numeros y no hace falta una lista entera.
 function marcadorEquipo(juego, titulo) {
   const cabecera = nodo('div', 'cabecera-marcador');
   cabecera.append(nodo('h2', 'titulo-seccion', titulo ?? 'Cómo vamos'));
   cabecera.append(nodo('span', 'rol', `${juego.cartas} cartas`));
 
-  return tarjeta(cabecera, leyenda([
-    [String(juego.aciertos), 'acertadas', 'bola-3'],
-    [String(juego.fallos), 'falladas (cada fallo se lleva otra carta)', 'bola-mal'],
-    [String(juego.pasadas + juego.mudas), 'pasadas o sin ninguna pista', 'bola-0'],
-    [String(juego.cartasRestantes), 'por jugar', 'bola-vacia'],
-  ]));
+  const rejilla = nodo('div', 'cuentas');
+  const cuenta = (valor, texto, clase) => {
+    const fila = nodo('div', 'cuenta-fila');
+    fila.append(nodo('span', `bola ${clase}`, String(valor)));
+    fila.append(nodo('span', null, texto));
+    rejilla.append(fila);
+  };
+  cuenta(juego.aciertos, 'acertadas', 'bola-3');
+  cuenta(juego.fallos, 'falladas', 'bola-mal');
+  cuenta(juego.pasadas + juego.mudas, 'pasadas', 'bola-0');
+  cuenta(juego.cartasRestantes, 'por jugar', 'bola-vacia');
+
+  return tarjeta(cabecera, rejilla);
 }
 
 // La palabra: la ve todo el mundo menos el que tiene que acertarla.
@@ -47,7 +55,9 @@ function tarjetaPalabra(juego, acciones, palabra) {
     return caja;
   }
 
-  caja.append(nodo('p', 'etiqueta', `Adivina ${acciones.nombreDe(juego.quien)}`));
+  // Quien adivina va en la cabecera, no aquí: aquí lo que importa es la
+  // palabra.
+  caja.append(nodo('p', 'etiqueta', 'Palabra a adivinar'));
   caja.append(nodo('h1', null, palabra ?? juego.palabra ?? ''));
   return caja;
 }
@@ -89,7 +99,8 @@ function listaDePistas(pistas, acciones, { estado, alAnular } = {}) {
 
 function montarPistas(contenedor, estado, acciones) {
   const juego = estado.juego;
-  const tiempo = cabeceraTiempo(`Carta ${juego.carta} de ${juego.cartas}`);
+  const tiempo = cabeceraTiempo(`Carta ${juego.carta}/${juego.cartas} · `
+    + (juego.soyQuien ? "adivinas tú" : `adivina ${acciones.nombreDe(juego.quien)}`));
   const banner = bannerPausa();
   const partes = [tiempo.caja, banner, tarjetaPalabra(juego, acciones)];
 
@@ -100,8 +111,7 @@ function montarPistas(contenedor, estado, acciones) {
   if (!juego.soyQuien) {
     const titulo = nodo('div', 'titulo-pantalla');
     titulo.append(nodo('h1', null, 'Una pista, una palabra'));
-    titulo.append(nodo('p', 'pista',
-      'Si otro escribe la misma, se tachan las dos y no le llega ninguna. Piensa en lo que van a poner los demás.'));
+    titulo.append(nodo('p', 'pista', 'Si otro escribe la misma, se tachan las dos.'));
     partes.push(titulo);
 
     campo = document.createElement('input');
@@ -181,11 +191,9 @@ function refrescarPistas(refs, estado) {
   if (refs.pausa) refs.pausa.textContent = juego.pausado ? 'Reanudar' : 'Pausa';
 
   const listos = new Set(juego.listos ?? []);
-  refs.panel.replaceChildren(panelJugadores(estado, 'Jugadores', (j) => {
-    if (j.id === juego.quien) return nodo('span', 'insignia gris', 'adivina');
-    return listos.has(j.id)
-      ? nodo('span', 'insignia verde', 'lista')
-      : nodo('span', 'insignia gris', 'escribiendo');
+  refs.panel.replaceChildren(panelJugadoresCompacto(estado, (j) => {
+    if (j.id === juego.quien) return { clase: 'turno', nota: 'adivina' };
+    return listos.has(j.id) ? { clase: 'listo', nota: '✓' } : {};
   }));
 }
 
@@ -201,7 +209,7 @@ function montarRepaso(contenedor, estado, acciones) {
     titulo.append(nodo('h1', null, 'Están repasando las pistas'));
     titulo.append(nodo('p', 'pista',
       `${acciones.nombreDe(juego.revisor)} está quitando las que se repiten. En cuanto acabe te paso las que queden.`));
-    partes.push(titulo, marcadorEquipo(juego), panelJugadores(estado, 'Jugadores'));
+    partes.push(titulo, marcadorEquipo(juego), panelJugadoresCompacto(estado));
     const controles = controlesAnfitrion(estado, acciones, juegoAhora);
     if (controles.caja) partes.push(controles.caja);
     contenedor.replaceChildren(...partes.filter(Boolean));
@@ -256,7 +264,8 @@ function montarRepaso(contenedor, estado, acciones) {
 
 function montarAdivinando(contenedor, estado, acciones) {
   const juego = estado.juego;
-  const tiempo = cabeceraTiempo(`Carta ${juego.carta} de ${juego.cartas}`);
+  const tiempo = cabeceraTiempo(`Carta ${juego.carta}/${juego.cartas} · `
+    + (juego.soyQuien ? "adivinas tú" : `adivina ${acciones.nombreDe(juego.quien)}`));
   const banner = bannerPausa();
   const partes = [tiempo.caja, banner];
 

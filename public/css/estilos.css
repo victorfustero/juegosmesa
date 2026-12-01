@@ -1243,3 +1243,36 @@ body.con-hoja { overflow: hidden; }
 }
 .banner-turno strong { font-size: 1.25rem; }
 .banner-espera { color: var(--texto-suave); background: var(--fondo-alto); border-color: var(--borde); text-align: center; }
+
+/* --- Just One: el marcador del equipo y la tira de jugadores ------------ */
+
+.cuentas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 14px;
+  margin-top: 10px;
+}
+.cuenta-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.tira-jugadores { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-jugador {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--fondo-alto);
+  border: 1px solid var(--borde);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.chip-jugador .chip-nota { font-size: 0.72rem; font-weight: 600; opacity: 0.85; }
+.chip-jugador.listo { border-color: rgba(95, 211, 160, 0.5); color: var(--exito); }
+.chip-jugador.turno { border-color: var(--acento); color: var(--acento); }
+.chip-jugador.ausente { opacity: 0.45; }
