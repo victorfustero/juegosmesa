@@ -1,4 +1,4 @@
-// El Farsante - adaptacion de A Fake Artist Goes to New York (Oink Games).
+// Fake Artist NY - adaptacion de A Fake Artist Goes to New York (Oink Games).
 //
 // Todos menos uno saben que hay que dibujar. El que no lo sabe, el farsante,
 // solo conoce la categoria y tiene que disimular: dibujar algo que cuele sin
@@ -166,7 +166,7 @@ function terminarRonda(estado, api, { pillado, acertada }) {
 
 const farsante = {
   id: 'farsante',
-  nombre: 'El Farsante',
+  nombre: 'Fake Artist NY',
   descripcion: 'Todos dibujan lo mismo menos uno, que no sabe lo que es y tiene que disimular. Un trazo por turno, dos vueltas, y a ver quién canta.',
   minJugadores: 4,
   maxJugadores: 10,

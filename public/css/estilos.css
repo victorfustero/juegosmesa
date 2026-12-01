@@ -45,7 +45,7 @@ body {
   padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
 }
 
-.pantalla { display: flex; flex-direction: column; gap: 16px; }
+.pantalla { display: flex; flex-direction: column; gap: 12px; }
 .pantalla[hidden] { display: none; }
 
 /* --------------------------------------------------------------- tipografia */
@@ -310,22 +310,22 @@ li.ausente { opacity: 0.5; }
 /* El cronómetro se queda pegado arriba: en el móvil se baja a escribir y
    tiene que seguir viéndose cuánto queda. */
 .cabecera-tiempo {
-  padding: 12px 16px 14px;
+  padding: 8px 13px 9px;
   position: sticky;
-  top: 6px;
+  top: 0;
   z-index: 30;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
 }
 .fila-tiempo {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 .fila-tiempo .ronda {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--texto-suave);
@@ -333,8 +333,8 @@ li.ausente { opacity: 0.5; }
 }
 .reloj {
   margin: 0;
-  font-size: 3.1rem;
-  line-height: 0.95;
+  font-size: 1.85rem;
+  line-height: 1;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -344,7 +344,7 @@ li.ausente { opacity: 0.5; }
 @keyframes latido { 50% { opacity: 0.45; } }
 
 .titulo-pantalla { padding: 4px 2px; }
-.titulo-pantalla h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+.titulo-pantalla h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
 .titulo-pantalla .pista { margin-top: 4px; }
 
 .reloj.parado { color: var(--texto-suave); }
@@ -403,17 +403,17 @@ li.ausente { opacity: 0.5; }
   font-weight: 800;
 }
 
-.progreso { height: 7px; border-radius: 999px; background: var(--borde); overflow: hidden; }
+.progreso { height: 4px; border-radius: 999px; background: var(--borde); overflow: hidden; }
 .progreso > div { height: 100%; background: var(--acento); transition: width 0.25s linear; }
 .progreso > div.apremio { background: var(--fallo); }
 
 .cuadricula {
   display: grid;
-  grid-template-columns: 30px repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: 26px repeat(3, 1fr);
+  gap: 6px;
   align-items: center;
   margin: 0 auto;
-  max-width: 330px;
+  max-width: 272px;
 }
 
 /* Numeros de linea alrededor de la cuadricula: 1-2-3 a la izquierda de las
@@ -426,8 +426,8 @@ li.ausente { opacity: 0.5; }
 }
 .rotulo-col { flex-direction: column; }
 .num-grande {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border-radius: 8px;
@@ -450,7 +450,7 @@ li.ausente { opacity: 0.5; }
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  font-size: clamp(1.6rem, 9.5vw, 2.4rem);
+  font-size: clamp(1.3rem, 7vw, 1.9rem);
   font-weight: 800;
   text-transform: uppercase;
   background: linear-gradient(180deg, #f6efdd, #e2d6ba);
@@ -603,7 +603,8 @@ li.ausente { opacity: 0.5; }
 
 .lienzo { display: flex; flex-direction: column; gap: 10px; }
 .lienzo-vista {
-  width: 100%;
+  width: min(100%, 42svh);
+  margin: 0 auto;
   aspect-ratio: 1;
   border-radius: 11px;
   overflow: hidden;
@@ -1193,3 +1194,42 @@ body.con-hoja { overflow: hidden; }
 .juego.elegido .cuantos { color: var(--acento); }
 .lista-juegos .cuantos { font-size: inherit; font-weight: inherit; }
 .lista-juegos .cuantos::before { content: " · "; }
+
+/* --- que la partida quepa en la pantalla ------------------------------- */
+
+/* Tarjeta sin titulo, solo para una fila de cosas. */
+.tarjeta-fina { padding: 9px 12px; }
+
+/* Hueco abajo en la pantalla de juego para que lo ultimo no se quede debajo
+   de los dos botones redondos. */
+#pantalla-juego { padding-bottom: 52px; }
+
+/* Boton que se queda pegado abajo mientras haya que bajar: va por encima de
+   los dos botones redondos para no taparlos. */
+.boton-pegado {
+  position: sticky;
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  z-index: 25;
+}
+
+/* Bloque plegado: la tabla de puntos y demas letra que se lee una vez. */
+.plegable {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 0 14px;
+}
+.plegable > summary {
+  padding: 11px 0;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--texto-suave);
+  list-style: none;
+}
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary::after { content: " \203A"; display: inline-block; transform: rotate(90deg); }
+.plegable[open] > summary::after { transform: rotate(-90deg); }
+.plegable .leyenda { margin-top: 0; padding-top: 0; padding-bottom: 12px; }

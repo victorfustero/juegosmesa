@@ -63,7 +63,7 @@ export function vistaDibujo(trazos) {
 // Lienzo con el que se puede dibujar.
 //
 //   trazosFondo  lo que ya hay pintado debajo y no se toca (los trazos de los
-//                demas en El Farsante)
+//                demas en Fake Artist NY)
 //   soloUno      solo deja hacer un trazo: al levantar el dedo se acabo
 //   colorFijo    el jugador no elige color, se le ha asignado uno
 //   grosorFijo   igual con el grosor

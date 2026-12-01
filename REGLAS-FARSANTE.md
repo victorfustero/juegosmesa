@@ -1,4 +1,4 @@
-# El Farsante
+# Fake Artist NY
 
 Adaptación de **A Fake Artist Goes to New York**, de Jun Sasaki
 ([Oink Games](https://oinkgames.com/en/games/analog/a-fake-artist-goes-to-new-york)).

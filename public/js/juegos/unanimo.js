@@ -4,7 +4,7 @@
 
 import {
   nodo, tarjeta, boton, cabeceraTiempo, panelJugadores,
-  bannerPausa, controlesAnfitrion, pintarReloj, enumerar,
+  bannerPausa, controlesAnfitrion, pintarReloj, enumerar, plegable,
 } from '../ui.js';
 
 let montaje = null;
@@ -161,7 +161,7 @@ function montarEscribiendo(contenedor, estado, acciones) {
     ...[
       tiempo.caja, banner, tarjetaTema(juego),
       tarjeta(lista, cuenta), terminar, aviso, seguir,
-      tarjeta(nodo('h2', 'titulo-seccion', 'Cómo se puntúa'), leyendaPuntos(juego)),
+      plegable('Cómo se puntúa', leyendaPuntos(juego)),
       panel, controles.caja,
     ].filter(Boolean),
   );

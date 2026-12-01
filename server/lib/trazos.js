@@ -19,7 +19,7 @@ export function limpiarTrazos(trazos, { maxTrazos = MAX_TRAZOS } = {}) {
   })).filter((t) => t.p.length >= 2);
 }
 
-// Un solo trazo, que es lo que deja cada jugador por turno en El Farsante.
+// Un solo trazo, que es lo que deja cada jugador por turno en Fake Artist NY.
 export function limpiarUnTrazo(trazos) {
   return limpiarTrazos(trazos, { maxTrazos: 1 })[0] ?? null;
 }

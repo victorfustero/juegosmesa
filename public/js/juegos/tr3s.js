@@ -3,7 +3,7 @@
 // copia local para dar respuesta al instante: la que cuenta es la del servidor.
 
 import {
-  nodo, tarjeta, boton, bola, leyenda, cabeceraTiempo, panelJugadores,
+  nodo, tarjeta, boton, bola, leyenda, plegable, cabeceraTiempo, panelJugadores,
   bannerPausa, controlesAnfitrion, pintarReloj,
 } from '../ui.js';
 
@@ -213,7 +213,8 @@ function montarEscribiendo(contenedor, estado, acciones) {
     if (escritas > 0) avisoFin.hidden = true;
   }
 
-  const puntuacion = leyendaPartida(juego.bonus?.[0] ?? 2);
+  // Plegada: se mira una vez y luego lo que hace falta es sitio.
+  const puntuacion = plegable('Cómo se puntúa', leyendaPartida(juego.bonus?.[0] ?? 2));
 
   const banner = bannerPausa();
   const controles = controlesAnfitrion(estado, acciones, juegoAhora);

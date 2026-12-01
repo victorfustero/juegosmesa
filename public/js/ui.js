@@ -89,6 +89,18 @@ export function enumerar(cosas) {
   return `${lista.slice(0, -1).join(', ')} y ${lista[lista.length - 1]}`;
 }
 
+// Bloque que se abre solo si te hace falta: lo que se lee una vez y luego
+// estorba, como la tabla de puntos, va aqui dentro para no comerse la
+// pantalla del movil.
+export function plegable(titulo, ...dentro) {
+  const caja = document.createElement('details');
+  caja.className = 'plegable';
+  const cabecera = document.createElement('summary');
+  cabecera.textContent = titulo;
+  caja.append(cabecera, ...dentro.filter(Boolean));
+  return caja;
+}
+
 export function bannerPausa() {
   return nodo('div', 'banner banner-pausa', 'Partida en pausa');
 }

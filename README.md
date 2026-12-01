@@ -13,7 +13,7 @@ Juegos disponibles:
 - **Mente Vacuna** · 3-12 jugadores — [reglas](REGLAS-MENTEVACUNA.md)
 - **Interferencias** · 3-10 jugadores — [reglas](REGLAS-INTERFERENCIAS.md)
 - **Unánimo** · 3-8 jugadores — [reglas](REGLAS-UNANIMO.md)
-- **El Farsante** · 4-10 jugadores — [reglas](REGLAS-FARSANTE.md)
+- **Fake Artist NY** · 4-10 jugadores — [reglas](REGLAS-FARSANTE.md)
 - **Just One** · 3-8 jugadores — [reglas](REGLAS-JUSTONE.md)
 
 ## Arrancar
@@ -65,7 +65,7 @@ server/
     mentevacuna/        Mente Vacuna (reglas + banco de preguntas)
     interferencias/     Interferencias (reglas + palabras y frases de arranque)
     unanimo/            Unánimo (reglas + lista de temas)
-    farsante/           El Farsante (reglas + categorias y palabras)
+    farsante/           Fake Artist NY (reglas + categorias y palabras)
     justone/            Just One (reglas + lista de palabras)
   data/palabras.txt     diccionario (no versionado)
 public/
@@ -79,7 +79,7 @@ public/
   js/juegos/mentevacuna.js      pantallas de Mente Vacuna
   js/juegos/interferencias.js   pantallas de Interferencias
   js/juegos/unanimo.js          pantallas de Unánimo
-  js/juegos/farsante.js         pantallas de El Farsante
+  js/juegos/farsante.js         pantallas de Fake Artist NY
   js/juegos/justone.js          pantallas de Just One
 REGLAS-*.md             las reglas de cada juego, en markdown
 scripts/

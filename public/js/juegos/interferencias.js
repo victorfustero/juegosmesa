@@ -87,7 +87,9 @@ function montarTurno(contenedor, estado, acciones) {
     partes.push(tarjeta(lienzo.caja));
   }
 
-  const listo = boton('boton principal grande', 'Listo', () => {
+  // Pegado abajo: dibujando no se puede arrastrar la pagina para bajar, que
+  // el lienzo se queda el dedo.
+  const listo = boton('boton principal grande boton-pegado', 'Listo', () => {
     if (juego.tipo === 'texto' && !campo.value.trim()) {
       aviso.textContent = 'Escribe algo antes de pasarlo.';
       aviso.hidden = false;

@@ -1,4 +1,4 @@
-// Pantallas de El Farsante. Todos pintan sobre el mismo lienzo, un trazo por
+// Pantallas de Fake Artist NY. Todos pintan sobre el mismo lienzo, un trazo por
 // turno y cada uno con su color, así que al final se sabe quién hizo qué.
 
 import {
@@ -30,14 +30,13 @@ function tarjetaTema(juego) {
   caja.append(nodo('h1', null, juego.categoria ?? ''));
 
   if (!juego.enLaRonda) {
-    caja.append(nodo('p', 'pista', 'Esta ronda la ves desde fuera: entras en la siguiente.'));
+    caja.append(nodo('p', 'pista', 'Miras desde fuera: entras en la siguiente.'));
     return caja;
   }
 
   if (juego.soyElFalso) {
     const aviso = nodo('div', 'soy-farsante');
     aviso.append(nodo('strong', null, 'Eres el farsante'));
-    aviso.append(nodo('span', null, 'No sabes qué hay que dibujar. Mira lo que pintan los demás y disimula.'));
     caja.append(aviso);
   } else {
     const palabra = nodo('div', 'palabra-secreta');
@@ -50,9 +49,7 @@ function tarjetaTema(juego) {
 
 // La fila de jugadores en orden de turno, con su color.
 function tiraDeTurnos(juego, acciones, estado) {
-  const caja = nodo('div', 'tarjeta');
-  caja.append(nodo('h2', 'titulo-seccion', 'Orden'));
-
+  const caja = nodo('div', 'tarjeta tarjeta-fina');
   const tira = nodo('div', 'tira-turnos');
   juego.orden.forEach((id, i) => {
     const toca = juego.fase === 'dibujando' && juego.turnoDe === id;
@@ -99,9 +96,12 @@ function marcador(estado, titulo) {
 function montarDibujando(contenedor, estado, acciones) {
   const juego = estado.juego;
   const vuelta = Math.floor(juego.turno / juego.orden.length) + 1;
-  const tiempo = cabeceraTiempo(`Vuelta ${vuelta} de ${juego.vueltas}`);
-  const banner = bannerPausa();
   const meToca = juego.turnoDe === estado.yo;
+  // Quien dibuja va en la cabecera, pegada arriba: asi se ve el reloj y de
+  // quien es el turno sin tener que bajar.
+  const tiempo = cabeceraTiempo(`Vuelta ${vuelta}/${juego.vueltas} · `
+    + (meToca ? 'te toca' : acciones.nombreDe(juego.turnoDe)));
+  const banner = bannerPausa();
 
   const partes = [tiempo.caja, banner, tarjetaTema(juego)];
 
@@ -111,11 +111,6 @@ function montarDibujando(contenedor, estado, acciones) {
   aviso.hidden = true;
 
   if (meToca) {
-    const titulo = nodo('div', 'titulo-pantalla');
-    titulo.append(nodo('h1', null, 'Te toca: una raya y ya'));
-    titulo.append(nodo('p', 'pista', 'Un solo trazo. En cuanto levantes el dedo, se acabó tu turno.'));
-    partes.push(titulo);
-
     lienzo = crearLienzo({
       trazosFondo: juego.trazos,
       soloUno: true,
@@ -125,7 +120,9 @@ function montarDibujando(contenedor, estado, acciones) {
     });
     partes.push(lienzo.caja);
 
-    listo = boton('boton principal grande', 'Listo', () => {
+    // Pegado abajo: mientras dibujas no se puede arrastrar la pagina (el dedo
+    // se lo queda el lienzo), asi que el boton tiene que estar siempre a mano.
+    listo = boton('boton principal grande boton-pegado', 'Listo', () => {
       const trazos = lienzo.obtenerTrazos();
       if (!trazos.length) {
         aviso.textContent = 'Pinta algo antes de pasar el turno.';
@@ -139,13 +136,12 @@ function montarDibujando(contenedor, estado, acciones) {
     listo.disabled = true;
     partes.push(listo, aviso);
   } else {
-    const titulo = nodo('div', 'titulo-pantalla');
-    titulo.append(nodo('h1', null, `Le toca a ${acciones.nombreDe(juego.turnoDe)}`));
-    partes.push(titulo);
     partes.push(vistaDibujo(juego.trazos));
   }
 
-  partes.push(tiraDeTurnos(juego, acciones, estado));
+  // El orden de turno solo mientras miras: cuando te toca a ti, la pantalla
+  // tiene que ser el lienzo y el boton, y ya está.
+  if (!meToca) partes.push(tiraDeTurnos(juego, acciones, estado));
 
   const controles = controlesAnfitrion(estado, acciones, juegoAhora);
   if (controles.caja) partes.push(controles.caja);
@@ -170,7 +166,6 @@ function montarVotando(contenedor, estado, acciones) {
 
   const titulo = nodo('div', 'titulo-pantalla');
   titulo.append(nodo('h1', null, '¿Quién es el farsante?'));
-  titulo.append(nodo('p', 'pista', 'Mirad el cuadro: hay una raya que no pinta nada.'));
   partes.push(titulo);
 
   partes.push(vistaDibujo(juego.trazos));
