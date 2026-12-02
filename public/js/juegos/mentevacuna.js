@@ -2,7 +2,7 @@
 // anfitrión une a mano las que significan lo mismo antes de puntuar.
 
 import {
-  nodo, tarjeta, boton, cabeceraTiempo, panelJugadores,
+  nodo, tarjeta, boton, cabeceraTiempo, panelJugadoresCompacto, plegable,
   bannerPausa, controlesAnfitrion, pintarReloj,
 } from '../ui.js';
 
@@ -98,9 +98,9 @@ function montarRespondiendo(contenedor, estado, acciones) {
   campo.addEventListener('blur', () => mandarTexto(true));
   campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); enviar.click(); } });
 
-  const pista = nodo('p', 'pista',
+  const puntuacion = plegable('Cómo se puntúa', nodo('p', 'pista',
     'Gana 1 punto quien coincida con la mayoría. Si no hay mayoría clara, no puntúa nadie. '
-    + 'Al único que responda distinto a todos le cae la vaca rosa.');
+    + 'Al único que responda distinto a todos le cae la vaca rosa.'));
 
   const panel = nodo('div');
   const controles = controlesAnfitrion(estado, acciones, juegoAhora);
@@ -108,7 +108,7 @@ function montarRespondiendo(contenedor, estado, acciones) {
   contenedor.replaceChildren(
     ...[
       tiempo.caja, banner, tarjetaPregunta(juego),
-      tarjeta(campo, pista), enviar, aviso, cambiar, panel, controles.caja,
+      tarjeta(campo), enviar, aviso, cambiar, puntuacion, panel, controles.caja,
     ].filter(Boolean),
   );
 
@@ -130,9 +130,9 @@ function refrescarRespondiendo(refs, estado) {
   if (juego.heEnviado) refs.aviso.hidden = true;
 
   const enviados = new Set(juego.enviados);
-  refs.panel.replaceChildren(panelJugadores(estado, 'Jugadores', (j) => (enviados.has(j.id)
-    ? nodo('span', 'insignia verde', 'ha respondido')
-    : nodo('span', 'insignia gris', 'pensando'))));
+  refs.panel.replaceChildren(panelJugadoresCompacto(estado, (j) => (enviados.has(j.id)
+    ? { clase: 'listo', nota: '✓' }
+    : {})));
 }
 
 // ----------------------------------------------------------------- revisión

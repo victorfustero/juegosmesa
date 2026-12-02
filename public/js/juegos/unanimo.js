@@ -3,7 +3,7 @@
 // se ve lo que ha puntuado cada una.
 
 import {
-  nodo, tarjeta, boton, cabeceraTiempo, panelJugadores,
+  nodo, tarjeta, boton, cabeceraTiempo, panelJugadoresCompacto,
   bannerPausa, controlesAnfitrion, pintarReloj, enumerar, plegable,
 } from '../ui.js';
 
@@ -183,9 +183,9 @@ function refrescarEscribiendo(refs, estado) {
   if (juego.heTerminado) refs.aviso.hidden = true;
 
   const listos = new Set(juego.listos);
-  refs.panel.replaceChildren(panelJugadores(estado, 'Jugadores', (j) => (listos.has(j.id)
-    ? nodo('span', 'insignia verde', 'ha terminado')
-    : nodo('span', 'insignia gris', 'escribiendo'))));
+  refs.panel.replaceChildren(panelJugadoresCompacto(estado, (j) => (listos.has(j.id)
+    ? { clase: 'listo', nota: '✓' }
+    : {})));
 }
 
 // ----------------------------------------------------------------- revisión
