@@ -126,13 +126,14 @@ export function bannerPausa() {
 // Botonera que solo ve el anfitrión: parar el reloj o cortar la partida.
 // `juegoAhora` devuelve el estado del juego en el momento de pulsar, porque
 // algunas pantallas se montan una vez y no se vuelven a construir.
-export function controlesAnfitrion(estado, acciones, juegoAhora) {
+export function controlesAnfitrion(estado, acciones, juegoAhora, opciones = {}) {
   if (!estado.soyAnfitrion) return { caja: null, pausa: null };
 
   const caja = nodo('div', 'controles-anfitrion');
   const actual = () => (juegoAhora ? juegoAhora() : estado.juego) ?? estado.juego;
 
-  const pausa = boton('boton pequeno', estado.juego.pausado ? 'Reanudar' : 'Pausa', () => {
+  // Los juegos sin reloj no tienen nada que pausar.
+  const pausa = opciones.sinPausa ? null : boton('boton pequeno', estado.juego.pausado ? 'Reanudar' : 'Pausa', () => {
     acciones.enviar({ tipo: actual().pausado ? 'reanudar' : 'pausa' });
   });
 
@@ -149,7 +150,7 @@ export function controlesAnfitrion(estado, acciones, juegoAhora) {
     acciones.enviar({ tipo: 'terminarPartida' });
   });
 
-  caja.append(pausa, fin);
+  caja.append(...[pausa, fin].filter(Boolean));
   return { caja, pausa };
 }
 

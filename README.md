@@ -19,6 +19,7 @@ Rápidos:
 - **Fake Artist NY** · 4-10 jugadores — [reglas](REGLAS-FARSANTE.md)
 - **Just One** · 3-8 jugadores — [reglas](REGLAS-JUSTONE.md)
 - **Chao Pescao** · 4-10 jugadores — [reglas](REGLAS-PESCAO.md)
+- **Numerama** · 1-12 jugadores — [reglas](REGLAS-NUMERAMA.md)
 
 Con cartas:
 
@@ -93,6 +94,7 @@ server/
     farsante/           Fake Artist NY (reglas + categorias y palabras)
     justone/            Just One (reglas + lista de palabras)
     pescao/             Chao Pescao (reglas + banco de preguntas)
+    numerama/           Numerama (bolsa de fichas y tabla de puntos)
     sherlock/           Sherlock 13 (los 13 personajes y sus simbolos)
     twins/              Twins (lista de dibujos para emparejar)
   data/palabras.txt     diccionario (no versionado)
@@ -110,6 +112,7 @@ public/
   js/juegos/farsante.js         pantallas de Fake Artist NY
   js/juegos/justone.js          pantallas de Just One
   js/juegos/pescao.js           pantallas de Chao Pescao
+  js/juegos/numerama.js         pantallas de Numerama
   js/juegos/sherlock.js         pantallas de Sherlock 13
   js/juegos/twins.js            pantallas de Twins
 REGLAS-*.md             las reglas de cada juego, en markdown

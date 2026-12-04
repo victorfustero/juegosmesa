@@ -33,9 +33,11 @@ import justone from './justone/index.js';
 import sherlock from './sherlock/index.js';
 import twins from './twins/index.js';
 import pescao from './pescao/index.js';
+import numerama from './numerama/index.js';
 
 const JUEGOS = [
   tr3s, mentevacuna, interferencias, unanimo, farsante, justone, pescao,
+  numerama,
   sherlock, twins,
 ];
 

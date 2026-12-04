@@ -77,7 +77,7 @@ function montarLeyendo(contenedor, estado, acciones) {
     ? { clase: 'turno', nota: 'pescador' }
     : {})));
 
-  const controles = controlesAnfitrion(estado, acciones, juegoAhora);
+  const controles = controlesAnfitrion(estado, acciones, juegoAhora, { sinPausa: true });
   if (controles.caja) partes.push(controles.caja);
 
   contenedor.replaceChildren(...partes.filter(Boolean));
@@ -125,7 +125,7 @@ function montarPescando(contenedor, estado, acciones) {
       () => acciones.enviar({ tipo: 'plantarse' })));
   }
 
-  const controles = controlesAnfitrion(estado, acciones, juegoAhora);
+  const controles = controlesAnfitrion(estado, acciones, juegoAhora, { sinPausa: true });
   if (controles.caja) partes.push(controles.caja);
 
   contenedor.replaceChildren(...partes.filter(Boolean));
