@@ -27,6 +27,8 @@ const PORPERSONAJE = new Map(PERSONAJES.map((p) => [p.id, p]));
 const MIN = 3;
 const MAX = 4;
 
+const MODOS = ['normal', 'expertos'];
+
 function barajar(array) {
   for (let i = array.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -37,11 +39,27 @@ function barajar(array) {
 
 const cartasDe = (estado, jugadorId) => estado.manos[jugadorId] ?? [];
 
+// En el modo de expertos la ultima carta de la mano no cuenta al responder, y
+// como la mano rota en cada turno, la carta muda va cambiando.
+function cartasQueResponden(estado, jugadorId) {
+  const mano = cartasDe(estado, jugadorId);
+  if (estado.config.modo !== 'expertos' || mano.length < 2) return mano;
+  return mano.slice(0, -1);
+}
+
+// Al empezar tu turno, tu primera carta se va al final. Tambien si te lo
+// saltas por haber acusado mal.
+function rotarMano(estado, jugadorId) {
+  if (estado.config.modo !== 'expertos') return;
+  const mano = estado.manos[jugadorId];
+  if (mano?.length > 1) mano.push(mano.shift());
+}
+
 // Cuantos simbolos de un tipo hay en la mano de alguien, contando los de cada
 // carta: un personaje puede llevar el mismo simbolo una vez como mucho, pero
 // varias cartas pueden llevarlo.
 function cuantosTiene(estado, jugadorId, simbolo) {
-  return cartasDe(estado, jugadorId)
+  return cartasQueResponden(estado, jugadorId)
     .filter((id) => PORPERSONAJE.get(id)?.simbolos.includes(simbolo)).length;
 }
 
@@ -61,6 +79,7 @@ function nuevaMano(estado, jugadores) {
   estado.sobras = mazo;
 
   estado.turno = 0;
+  rotarMano(estado, estado.orden[0]); // el primero tambien empieza su turno
   estado.fuera = [];
   estado.registro = [];
   estado.fase = 'jugando';
@@ -74,7 +93,10 @@ function avanzarTurno(estado) {
   if (vivos.length === 0) return;
   for (let i = 1; i <= estado.orden.length; i++) {
     const siguiente = (estado.turno + i) % estado.orden.length;
-    if (!estado.fuera.includes(estado.orden[siguiente])) {
+    const id = estado.orden[siguiente];
+    // Rota aunque se salte el turno: es lo que dice la variante.
+    rotarMano(estado, id);
+    if (!estado.fuera.includes(id)) {
       estado.turno = siguiente;
       return;
     }
@@ -105,13 +127,30 @@ const sherlock = {
   disponible: true,
   reglas: 'REGLAS-SHERLOCK.md',
 
-  configPorDefecto: {},
-  opcionesConfig: [],
-  normalizarConfig() { return {}; },
+  configPorDefecto: { modo: 'normal' },
 
-  crear(jugadores) {
+  opcionesConfig: [
+    {
+      clave: 'modo',
+      etiqueta: 'Dificultad',
+      tipo: 'opciones',
+      valores: MODOS,
+      etiquetas: { normal: 'Normal', expertos: 'Expertos' },
+      ayudas: {
+        normal: 'Contestas con toda tu mano',
+        expertos: 'Tu última carta no cuenta al responder, y la mano rota en cada turno tuyo',
+      },
+    },
+  ],
+
+  normalizarConfig(config = {}) {
+    const modo = MODOS.includes(config.modo) ? config.modo : 'normal';
+    return { modo };
+  },
+
+  crear(jugadores, config) {
     const estado = {
-      config: {},
+      config: sherlock.normalizarConfig(config),
       mano: 1,
       puntos: Object.fromEntries(jugadores.map((j) => [j.id, 0])),
       notas: {},
@@ -238,6 +277,7 @@ const sherlock = {
     return {
       fase: estado.fase,
       mano: estado.mano,
+      modo: estado.config.modo,
       catalogo: { simbolos: SIMBOLOS, personajes: PERSONAJES },
       orden: estado.orden,
       turno: estado.turno,

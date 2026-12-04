@@ -64,11 +64,27 @@ aburrida:
 con un papel; deducir, no. Por eso la hoja no cruza datos ni te sugiere nada:
 el trabajo sigue siendo tuyo.
 
+## Reglas para expertos
+
+Es una variante de la propia caja, y el anfitrión la elige en los ajustes.
+Hace las indagaciones mucho más difíciles:
+
+1. **Tu mano va en orden**, de la primera carta a la última, y **la última no
+   cuenta cuando contestas**. Si te preguntan por las bombillas y la única que
+   tienes está en esa última carta, respondes que no tienes ninguna; si tienes
+   tres calaveras y una está ahí, respondes dos.
+2. **Al empezar tu turno, tu primera carta se va al final.** Así la carta muda
+   va cambiando y lo que respondiste hace dos turnos ya no tiene por qué valer
+   ahora. Rota también cuando te saltas el turno por haber acusado mal.
+
+En la pantalla tu mano sale en ese orden y la última aparece apagada y con un
+*no cuenta*, para no liarte. Y lo de callarse esa carta lo hace el servidor:
+no tienes que acordarte de restar nada al responder.
+
 ## Decisiones propias
 
 - **[casa] De 3 a 4 jugadores.** La variante de 2, que cambia la indagación 1
-  por un intercambio de cartas, no está puesta. Las reglas para expertos
-  tampoco.
+  por un intercambio de cartas, no está puesta.
 - **[casa] Quien acusa mal ve la carta del criminal**, como en la mesa, donde
   la mira antes de dejarla. Le sale en su pantalla el resto de la mano.
 - **[casa] No hay reloj.** Cada uno se toma lo que necesita. Si alguien se

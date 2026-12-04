@@ -1458,3 +1458,17 @@ body.con-hoja { overflow: hidden; }
 .apunte-texto strong { color: var(--texto); }
 .apunte-texto strong.bien { color: var(--exito); }
 .apunte-texto strong.mal { color: var(--fallo); }
+
+/* La carta muda del modo de expertos */
+.carta-personaje { position: relative; }
+.carta-personaje.muda { opacity: 0.6; outline: 1px dashed rgba(0, 0, 0, 0.35); outline-offset: -4px; }
+.carta-nota {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.56rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  color: #6b5a2a;
+}

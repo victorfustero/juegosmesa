@@ -67,9 +67,10 @@ function chipSimbolo(simbolo, grande) {
 }
 
 // Una carta de personaje: el nombre y los símbolos que lleva.
-function carta(juego, id, clase) {
+function carta(juego, id, clase, nota) {
   const p = personajeDe(juego, id);
   const caja = nodo('div', `carta-personaje${clase ? ` ${clase}` : ''}`);
+  if (nota) caja.append(nodo('span', 'carta-nota', nota));
   const fila = nodo('div', 'carta-simbolos');
   for (const s of p.simbolos) fila.append(chipSimbolo(simboloDe(juego, s)));
   caja.append(fila);
@@ -101,10 +102,13 @@ function loQueSabemos(estado) {
     saber[jugador][simbolo] = dato;
   };
 
-  // Lo que tengo en la mano lo sé de primera mano.
+  // Lo mío lo sé de primera mano. En expertos cuenta lo que responderías
+  // ahora mismo, que es de lo que se fían los demás: la última no cuenta.
+  const mias = juego.modo === 'expertos' && (juego.cartas ?? []).length > 1
+    ? juego.cartas.slice(0, -1)
+    : (juego.cartas ?? []);
   for (const s of juego.catalogo.simbolos) {
-    const n = (juego.cartas ?? [])
-      .filter((c) => personajeDe(juego, c).simbolos.includes(s.id)).length;
+    const n = mias.filter((c) => personajeDe(juego, c).simbolos.includes(s.id)).length;
     if (juego.enLaMano) poner(estado.yo, s.id, { tipo: 'exacto', n });
   }
 
@@ -393,7 +397,8 @@ function montarJugando(contenedor, estado, acciones) {
 
   const cabecera = nodo('div', 'tarjeta cabecera-turno');
   cabecera.append(nodo('p', 'ronda', `Mano ${juego.mano}`));
-  cabecera.append(nodo('p', 'rol', `${juego.cartas.length || 0} cartas en tu mano`));
+  cabecera.append(nodo('p', 'rol', `${juego.cartas.length || 0} cartas`
+    + (juego.modo === 'expertos' ? ' · expertos' : ' en tu mano')));
   partes.push(cabecera);
 
   const turno = nodo('div', `banner ${juego.meToca ? 'banner-turno' : 'banner-espera'}`);
@@ -409,9 +414,18 @@ function montarJugando(contenedor, estado, acciones) {
   partes.push(turno);
 
   if (juego.enLaMano) {
+    const expertos = juego.modo === 'expertos';
     const mano = nodo('div', 'mano-cartas');
-    for (const id of juego.cartas) mano.append(carta(juego, id));
-    partes.push(tarjeta(nodo('h2', 'titulo-seccion', 'Tus cartas'), mano));
+    juego.cartas.forEach((id, i) => {
+      const muda = expertos && i === juego.cartas.length - 1;
+      mano.append(carta(juego, id, muda ? 'muda' : '', muda ? 'no cuenta' : ''));
+    });
+    const piezas = [nodo('h2', 'titulo-seccion', 'Tus cartas'), mano];
+    if (expertos) {
+      piezas.push(nodo('p', 'pista',
+        'La última no cuenta cuando contestas. Al empezar tu turno, la primera se va al final.'));
+    }
+    partes.push(tarjeta(...piezas));
   } else {
     partes.push(tarjeta(nodo('p', 'pista', 'Esta mano la ves desde fuera: entras en la siguiente.')));
   }
