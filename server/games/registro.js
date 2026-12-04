@@ -31,8 +31,11 @@ import unanimo from './unanimo/index.js';
 import farsante from './farsante/index.js';
 import justone from './justone/index.js';
 import sherlock from './sherlock/index.js';
+import twins from './twins/index.js';
 
-const JUEGOS = [tr3s, mentevacuna, interferencias, unanimo, farsante, justone, sherlock];
+const JUEGOS = [
+  tr3s, mentevacuna, interferencias, unanimo, farsante, justone, sherlock, twins,
+];
 
 // Juegos previstos que todavia no estan implementados. Aparecen en el lobby
 // en gris para que se vea por donde va la cosa.

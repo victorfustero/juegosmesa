@@ -7,10 +7,11 @@ import unanimo from './juegos/unanimo.js';
 import farsante from './juegos/farsante.js';
 import justone from './juegos/justone.js';
 import sherlock from './juegos/sherlock.js';
+import twins from './juegos/twins.js';
 import pintarMarkdown from './markdown.js';
 
 const RENDERIZADORES = {
-  tr3s, mentevacuna, interferencias, unanimo, farsante, justone, sherlock,
+  tr3s, mentevacuna, interferencias, unanimo, farsante, justone, sherlock, twins,
 };
 
 const $ = (sel) => document.querySelector(sel);

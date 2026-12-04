@@ -1472,3 +1472,80 @@ body.con-hoja { overflow: hidden; }
   font-weight: 800;
   color: #6b5a2a;
 }
+
+/* --- Twins -------------------------------------------------------------- */
+
+.mesa-fichas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.ficha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 4px 6px;
+  border-radius: 11px;
+  border: 1px solid var(--borde);
+  background: var(--fondo-alto);
+  color: var(--texto);
+  font-family: inherit;
+  cursor: pointer;
+}
+.ficha-num {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--texto-suave);
+}
+.ficha-dibujo { font-size: 1.9rem; line-height: 1.1; }
+.ficha-nombre {
+  font-size: 0.58rem;
+  text-align: center;
+  line-height: 1.1;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+.ficha-marca {
+  font-size: 0.52rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 800;
+  color: var(--acento);
+}
+.ficha.elegida { border-color: var(--acento); background: rgba(255, 201, 77, 0.14); }
+.ficha.emparejada { opacity: 0.5; }
+.ficha.manzana { border-color: var(--exito); background: rgba(95, 211, 160, 0.1); }
+.ficha.manzana .ficha-marca { color: var(--exito); }
+
+.parejas { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.pareja {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  border-radius: 11px;
+  background: var(--fondo-alto);
+  border: 1px solid var(--borde);
+}
+.pareja-titulo { font-size: 0.7rem; font-weight: 800; color: var(--texto-suave); min-width: 12px; }
+.pareja-dibujos { flex: 1; display: flex; align-items: center; gap: 8px; }
+.pareja-dibujo { font-size: 1.5rem; line-height: 1; }
+
+.anunciadas { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.anunciada {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  border-radius: 11px;
+  background: var(--fondo-alto);
+  border: 1px solid var(--borde);
+}
+.anunciada.puntua { border-color: rgba(95, 211, 160, 0.45); }
+.anunciada-quien { flex: 1; font-size: 0.8rem; color: var(--texto-suave); line-height: 1.25; }

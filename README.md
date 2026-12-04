@@ -22,6 +22,7 @@ Rápidos:
 Con cartas:
 
 - **Sherlock 13** · 3-4 jugadores — [reglas](REGLAS-SHERLOCK.md)
+- **Twins** · 3-8 jugadores — [reglas](REGLAS-TWINS.md)
 
 ## Arrancar
 
@@ -91,6 +92,7 @@ server/
     farsante/           Fake Artist NY (reglas + categorias y palabras)
     justone/            Just One (reglas + lista de palabras)
     sherlock/           Sherlock 13 (los 13 personajes y sus simbolos)
+    twins/              Twins (lista de dibujos para emparejar)
   data/palabras.txt     diccionario (no versionado)
 public/
   index.html            las tres pantallas: inicio, lobby y juego
@@ -106,6 +108,7 @@ public/
   js/juegos/farsante.js         pantallas de Fake Artist NY
   js/juegos/justone.js          pantallas de Just One
   js/juegos/sherlock.js         pantallas de Sherlock 13
+  js/juegos/twins.js            pantallas de Twins
 REGLAS-*.md             las reglas de cada juego, en markdown
 scripts/
   descargar-diccionario.mjs
