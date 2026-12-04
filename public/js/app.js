@@ -10,11 +10,12 @@ import sherlock from './juegos/sherlock.js';
 import twins from './juegos/twins.js';
 import pescao from './juegos/pescao.js';
 import numerama from './juegos/numerama.js';
+import pictorush from './juegos/pictorush.js';
 import pintarMarkdown from './markdown.js';
 
 const RENDERIZADORES = {
   tr3s, mentevacuna, interferencias, unanimo, farsante, justone, pescao,
-  numerama, sherlock, twins,
+  numerama, pictorush, sherlock, twins,
 };
 
 const $ = (sel) => document.querySelector(sel);

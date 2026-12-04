@@ -1680,3 +1680,67 @@ body.con-hoja { overflow: hidden; }
 .fila-puntos span { color: var(--texto-suave); }
 .fila-puntos.castigada { border-color: rgba(244, 121, 127, 0.45); }
 .fila-puntos.castigada strong { color: var(--fallo); }
+
+/* --- Picto Rush --------------------------------------------------------- */
+
+.palabra-rush {
+  text-align: center;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 86px;
+  justify-content: center;
+}
+.palabra-numero {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.palabra-texto {
+  font-size: 1.9rem;
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--acento);
+  word-break: break-word;
+}
+.palabra-rush.esperando .palabra-texto { font-size: 2.6rem; color: var(--info); }
+
+.lista-palabras {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  columns: 2;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.pregunta-rush { text-align: center; padding: 12px 14px; }
+.pregunta-rush h1 { font-size: 1.35rem; margin: 2px 0 0; }
+
+.boton.campana { font-size: 1.1rem; }
+
+.lienzo-vista.vacio {
+  width: min(100%, 42svh);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 10px;
+  background: #ffffff;
+  opacity: 0.35;
+}
+
+.tira-dibujos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.dibujo-palabra { display: flex; flex-direction: column; gap: 3px; }
+.dibujo-palabra .lienzo-vista { width: 100%; }
+.dibujo-pie {
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+  line-height: 1.2;
+  text-align: center;
+}

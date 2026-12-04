@@ -20,6 +20,7 @@ Rápidos:
 - **Just One** · 3-8 jugadores — [reglas](REGLAS-JUSTONE.md)
 - **Chao Pescao** · 4-10 jugadores — [reglas](REGLAS-PESCAO.md)
 - **Numerama** · 1-12 jugadores — [reglas](REGLAS-NUMERAMA.md)
+- **Picto Rush** · 3-8 jugadores — [reglas](REGLAS-PICTORUSH.md)
 
 Con cartas:
 
@@ -95,6 +96,7 @@ server/
     justone/            Just One (reglas + lista de palabras)
     pescao/             Chao Pescao (reglas + banco de preguntas)
     numerama/           Numerama (bolsa de fichas y tabla de puntos)
+    pictorush/          Picto Rush (reglas + lista de palabras para garabatear)
     sherlock/           Sherlock 13 (los 13 personajes y sus simbolos)
     twins/              Twins (lista de dibujos para emparejar)
   data/palabras.txt     diccionario (no versionado)
@@ -113,6 +115,7 @@ public/
   js/juegos/justone.js          pantallas de Just One
   js/juegos/pescao.js           pantallas de Chao Pescao
   js/juegos/numerama.js         pantallas de Numerama
+  js/juegos/pictorush.js        pantallas de Picto Rush
   js/juegos/sherlock.js         pantallas de Sherlock 13
   js/juegos/twins.js            pantallas de Twins
 REGLAS-*.md             las reglas de cada juego, en markdown

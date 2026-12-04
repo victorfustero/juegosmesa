@@ -67,8 +67,11 @@ export function vistaDibujo(trazos) {
 //   soloUno      solo deja hacer un trazo: al levantar el dedo se acabo
 //   colorFijo    el jugador no elige color, se le ha asignado uno
 //   grosorFijo   igual con el grosor
+//   sinHerramientas  ni paleta ni deshacer: para cuando no da tiempo ni a
+//                pensar, como en Picto Rush
 export function crearLienzo({
-  trazosIniciales, trazosFondo, soloUno, colorFijo, grosorFijo, alCambiar,
+  trazosIniciales, trazosFondo, soloUno, colorFijo, grosorFijo, sinHerramientas,
+  alCambiar,
 } = {}) {
   let trazos = Array.isArray(trazosIniciales) ? trazosIniciales.map((t) => ({ ...t, p: [...t.p] })) : [];
   const fondo = Array.isArray(trazosFondo) ? trazosFondo : [];
@@ -197,10 +200,12 @@ export function crearLienzo({
   });
 
   // Con un solo trazo, "borrar todo" y "deshacer" son lo mismo.
-  barra.append(deshacer);
-  if (!soloUno) barra.append(limpiar);
-  if (colorFijo == null) caja.append(paleta);
-  caja.append(barra);
+  if (!sinHerramientas) {
+    barra.append(deshacer);
+    if (!soloUno) barra.append(limpiar);
+    if (colorFijo == null) caja.append(paleta);
+    caja.append(barra);
+  }
 
   requestAnimationFrame(ajustar);
   const observador = new ResizeObserver(ajustar);
@@ -210,6 +215,12 @@ export function crearLienzo({
     caja,
     obtenerTrazos: () => trazos,
     hayAlgo: () => trazos.length > 0,
+    // Vaciar el lienzo sin volver a montarlo, para encadenar dibujos.
+    vaciar() {
+      trazos = [];
+      trazando = null;
+      repintar();
+    },
     bloquear(si) {
       canvas.style.pointerEvents = si ? 'none' : '';
       for (const b of [...botonesColor, ...botonesGrosor, deshacer, limpiar]) b.disabled = si;
