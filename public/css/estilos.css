@@ -1549,3 +1549,32 @@ body.con-hoja { overflow: hidden; }
 }
 .anunciada.puntua { border-color: rgba(95, 211, 160, 0.45); }
 .anunciada-quien { flex: 1; font-size: 0.8rem; color: var(--texto-suave); line-height: 1.25; }
+
+/* --- Chao Pescao -------------------------------------------------------- */
+
+.respuesta-verdadera {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(95, 211, 160, 0.1);
+  border: 1px solid rgba(95, 211, 160, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.respuesta-verdadera strong { font-size: 1.15rem; color: var(--exito); line-height: 1.25; }
+
+.pez {
+  text-align: center;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pez-dibujo { font-size: 2rem; line-height: 1; }
+.pez strong { font-size: 1.1rem; }
+.pez-pista { font-size: 0.85rem; color: var(--texto-suave); line-height: 1.35; }
+.pez-rojo { border-color: rgba(244, 121, 127, 0.5); background: rgba(244, 121, 127, 0.1); }
+.pez-rojo strong { color: var(--fallo); }
+.pez-azul { border-color: rgba(124, 176, 255, 0.5); background: rgba(124, 176, 255, 0.12); }
+.pez-azul strong { color: var(--info); }

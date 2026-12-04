@@ -1,0 +1,413 @@
+{
+  "credito": "Preguntas escritas para esta plataforma, no son las de ninguna edicion del juego. Van cosas raras pero ciertas y de las que no cambian con los años: nada de records, precios ni poblaciones.",
+  "preguntas": [
+    {
+      "pregunta": "¿Cuántos corazones tiene un pulpo?",
+      "respuesta": "Tres"
+    },
+    {
+      "pregunta": "¿Cuántos huesos tiene el cuello de una jirafa?",
+      "respuesta": "Siete, los mismos que el nuestro"
+    },
+    {
+      "pregunta": "¿Cuál es el único mamífero que vuela de verdad?",
+      "respuesta": "El murciélago"
+    },
+    {
+      "pregunta": "¿Qué animal tiene huellas dactilares casi idénticas a las humanas?",
+      "respuesta": "El koala"
+    },
+    {
+      "pregunta": "¿Cuántos ojos tiene una abeja?",
+      "respuesta": "Cinco: dos grandes y tres pequeños"
+    },
+    {
+      "pregunta": "¿De qué color es la sangre de un pulpo?",
+      "respuesta": "Azul"
+    },
+    {
+      "pregunta": "¿Qué animal no puede sacar la lengua?",
+      "respuesta": "El cocodrilo"
+    },
+    {
+      "pregunta": "¿Cuánto puede llegar a medir la lengua de una jirafa?",
+      "respuesta": "Medio metro"
+    },
+    {
+      "pregunta": "¿Cuántos dedos tiene un elefante en cada pata?",
+      "respuesta": "Cinco, aunque por fuera no se vean todos"
+    },
+    {
+      "pregunta": "¿Qué animal duerme más horas al día, el koala o el perezoso?",
+      "respuesta": "El koala, unas veinte"
+    },
+    {
+      "pregunta": "¿Dónde tienen las mariposas los receptores del gusto?",
+      "respuesta": "En las patas"
+    },
+    {
+      "pregunta": "¿Cuántas patas tiene una cochinilla de la humedad?",
+      "respuesta": "Catorce"
+    },
+    {
+      "pregunta": "¿Qué pájaro puede volar hacia atrás?",
+      "respuesta": "El colibrí"
+    },
+    {
+      "pregunta": "¿Cuántos párpados tiene un camello en cada ojo?",
+      "respuesta": "Tres"
+    },
+    {
+      "pregunta": "¿Qué animal tiene el ojo más grande del mundo?",
+      "respuesta": "El calamar gigante"
+    },
+    {
+      "pregunta": "¿Cuánto tiempo puede estar una tortuga sin respirar bajo el agua?",
+      "respuesta": "Horas, y algunas pasan el invierno entero"
+    },
+    {
+      "pregunta": "¿Qué tienen los flamencos que los vuelve rosas?",
+      "respuesta": "Lo que comen: crustáceos y algas"
+    },
+    {
+      "pregunta": "¿Cuántos estómagos tiene una vaca?",
+      "respuesta": "Uno con cuatro compartimentos"
+    },
+    {
+      "pregunta": "¿Qué animal es el más cercano al hipopótamo?",
+      "respuesta": "La ballena"
+    },
+    {
+      "pregunta": "¿Cuántos huevos pone una gallina ponedora al año?",
+      "respuesta": "Unos trescientos"
+    },
+    {
+      "pregunta": "¿Por dónde oyen los grillos?",
+      "respuesta": "Por las patas delanteras"
+    },
+    {
+      "pregunta": "¿Cuánto puede saltar una pulga comparado con su tamaño?",
+      "respuesta": "Más de cien veces su altura"
+    },
+    {
+      "pregunta": "¿Qué animal tiene el corazón más grande del planeta?",
+      "respuesta": "La ballena azul"
+    },
+    {
+      "pregunta": "¿Cuántas especies de hormigas se conocen, cientos o miles?",
+      "respuesta": "Miles, más de doce mil"
+    },
+    {
+      "pregunta": "¿Las jirafas duermen de pie o tumbadas?",
+      "respuesta": "Casi siempre de pie, y muy poco rato"
+    },
+    {
+      "pregunta": "¿Qué animal puede regenerar una pata entera si la pierde?",
+      "respuesta": "La estrella de mar"
+    },
+    {
+      "pregunta": "¿Cuánto vive una mosca común?",
+      "respuesta": "Unas cuatro semanas"
+    },
+    {
+      "pregunta": "¿Qué come un oso panda casi en exclusiva?",
+      "respuesta": "Bambú, y pasa medio día comiendo"
+    },
+    {
+      "pregunta": "¿Cuántos huesos tiene un bebé al nacer?",
+      "respuesta": "Unos trescientos; de mayor quedan doscientos seis"
+    },
+    {
+      "pregunta": "¿Cuál es el hueso más largo del cuerpo?",
+      "respuesta": "El fémur"
+    },
+    {
+      "pregunta": "¿Cuál es el hueso más pequeño del cuerpo?",
+      "respuesta": "El estribo, dentro del oído"
+    },
+    {
+      "pregunta": "¿Cuántos kilómetros de vasos sanguíneos tiene una persona adulta?",
+      "respuesta": "Unos cien mil"
+    },
+    {
+      "pregunta": "¿Cuántos sabores básicos distingue la lengua?",
+      "respuesta": "Cinco, con el umami"
+    },
+    {
+      "pregunta": "¿Cuántos músculos hacen falta para sonreír?",
+      "respuesta": "Una docena larga"
+    },
+    {
+      "pregunta": "¿Cuánto mide el intestino delgado de una persona?",
+      "respuesta": "Unos seis metros"
+    },
+    {
+      "pregunta": "¿A qué velocidad sale un estornudo?",
+      "respuesta": "A más de cien kilómetros por hora"
+    },
+    {
+      "pregunta": "¿Cuántas veces parpadea una persona al día?",
+      "respuesta": "Entre quince y veinte mil veces"
+    },
+    {
+      "pregunta": "¿Qué parte del cuerpo no tiene riego sanguíneo propio?",
+      "respuesta": "La córnea del ojo"
+    },
+    {
+      "pregunta": "¿Cuánto crece el pelo de la cabeza al mes?",
+      "respuesta": "Algo más de un centímetro"
+    },
+    {
+      "pregunta": "¿Cuántas bacterias lleva encima una persona, más o menos que células propias?",
+      "respuesta": "Más o menos las mismas"
+    },
+    {
+      "pregunta": "¿Qué músculo es el más fuerte del cuerpo en proporción a su tamaño?",
+      "respuesta": "El masetero, el de masticar"
+    },
+    {
+      "pregunta": "¿Cuánta saliva produce una persona al día?",
+      "respuesta": "Alrededor de un litro"
+    },
+    {
+      "pregunta": "¿Cuánto tarda la luz del Sol en llegar a la Tierra?",
+      "respuesta": "Ocho minutos y pico"
+    },
+    {
+      "pregunta": "¿Cuántas lunas tiene Marte?",
+      "respuesta": "Dos: Fobos y Deimos"
+    },
+    {
+      "pregunta": "¿En qué planeta dura un día más que un año?",
+      "respuesta": "En Venus"
+    },
+    {
+      "pregunta": "¿De qué color es el atardecer en Marte?",
+      "respuesta": "Azulado"
+    },
+    {
+      "pregunta": "¿Cuánto pesaría una persona de 60 kilos en la Luna?",
+      "respuesta": "Unos diez kilos"
+    },
+    {
+      "pregunta": "¿Cuántos años tarda la luz de la estrella más cercana en llegar aquí?",
+      "respuesta": "Algo más de cuatro"
+    },
+    {
+      "pregunta": "¿Qué planeta flotaría en el agua si hubiera una bañera lo bastante grande?",
+      "respuesta": "Saturno"
+    },
+    {
+      "pregunta": "¿Las huellas de los astronautas en la Luna se borrarán algún día?",
+      "respuesta": "No, porque no hay viento ni agua"
+    },
+    {
+      "pregunta": "¿Qué cara de la Luna vemos siempre desde la Tierra?",
+      "respuesta": "La misma, porque gira a la vez que nos rodea"
+    },
+    {
+      "pregunta": "¿Qué país tiene más pirámides, Egipto o Sudán?",
+      "respuesta": "Sudán, con más del doble"
+    },
+    {
+      "pregunta": "¿Qué fue antes, la Universidad de Oxford o el Imperio Azteca?",
+      "respuesta": "Oxford, por más de doscientos años"
+    },
+    {
+      "pregunta": "¿Cleopatra vivió más cerca en el tiempo de las pirámides o de nosotros?",
+      "respuesta": "De nosotros"
+    },
+    {
+      "pregunta": "¿Qué guerra duró 38 minutos?",
+      "respuesta": "La de Inglaterra contra Zanzíbar"
+    },
+    {
+      "pregunta": "¿Cuánto duró la Guerra de los Cien Años?",
+      "respuesta": "Ciento dieciséis"
+    },
+    {
+      "pregunta": "¿Qué animal llevaba Aníbal para cruzar los Alpes?",
+      "respuesta": "Elefantes"
+    },
+    {
+      "pregunta": "¿Qué se construyó antes, el Coliseo de Roma o la Alhambra?",
+      "respuesta": "El Coliseo, mil años antes"
+    },
+    {
+      "pregunta": "¿Con qué mano escribía Leonardo da Vinci y cómo?",
+      "respuesta": "Con la izquierda y al revés, en espejo"
+    },
+    {
+      "pregunta": "¿Murieron Cervantes y Shakespeare el mismo día?",
+      "respuesta": "En la misma fecha, pero no el mismo día: usaban calendarios distintos"
+    },
+    {
+      "pregunta": "¿Qué fruta es técnicamente una baya, el plátano o la fresa?",
+      "respuesta": "El plátano"
+    },
+    {
+      "pregunta": "¿De qué planta sale la vainilla?",
+      "respuesta": "De una orquídea"
+    },
+    {
+      "pregunta": "¿Qué parte del cacahuete nos comemos, el fruto o la semilla?",
+      "respuesta": "La semilla, y crece bajo tierra"
+    },
+    {
+      "pregunta": "¿La miel se puede estropear?",
+      "respuesta": "No: se ha encontrado comestible en tumbas egipcias"
+    },
+    {
+      "pregunta": "¿De qué está hecho el regaliz negro?",
+      "respuesta": "De la raíz de una planta"
+    },
+    {
+      "pregunta": "¿Qué fruto seco no es un fruto seco: la almendra o la avellana?",
+      "respuesta": "La almendra, que es la semilla de una drupa"
+    },
+    {
+      "pregunta": "¿Cuántos granos de café hacen falta para un espresso?",
+      "respuesta": "Unos cincuenta"
+    },
+    {
+      "pregunta": "¿Qué fruta lleva las semillas por fuera?",
+      "respuesta": "La fresa"
+    },
+    {
+      "pregunta": "¿Qué verdura es en realidad una flor sin abrir?",
+      "respuesta": "La alcachofa, y también el brócoli"
+    },
+    {
+      "pregunta": "¿Qué pica de verdad en una guindilla?",
+      "respuesta": "La parte blanca de dentro, no las semillas"
+    },
+    {
+      "pregunta": "¿La patata es un tallo o una raíz?",
+      "respuesta": "Un tallo que crece bajo tierra"
+    },
+    {
+      "pregunta": "¿Qué pasa si plantas un diente de ajo del supermercado?",
+      "respuesta": "Que sale otra cabeza de ajo"
+    },
+    {
+      "pregunta": "¿Cuántas cuerdas tiene un arpa de concierto?",
+      "respuesta": "Cuarenta y siete"
+    },
+    {
+      "pregunta": "¿Cuántas teclas tiene un piano de cola?",
+      "respuesta": "Ochenta y ocho"
+    },
+    {
+      "pregunta": "¿Cuántos agujeros tiene una pelota de golf?",
+      "respuesta": "Más de trescientos"
+    },
+    {
+      "pregunta": "¿Cuántos cuadros tiene un tablero de ajedrez?",
+      "respuesta": "Sesenta y cuatro"
+    },
+    {
+      "pregunta": "¿Cuántas fichas tiene un dominó completo?",
+      "respuesta": "Veintiocho"
+    },
+    {
+      "pregunta": "¿Cuántos hoyuelos tiene un dado normal en total?",
+      "respuesta": "Veintiuno"
+    },
+    {
+      "pregunta": "¿Cuánto mide una pista de tenis de largo?",
+      "respuesta": "Casi veinticuatro metros"
+    },
+    {
+      "pregunta": "¿Cuántos jugadores hay en un equipo de waterpolo dentro del agua?",
+      "respuesta": "Siete"
+    },
+    {
+      "pregunta": "¿Qué deporte se juega con un volante en vez de pelota?",
+      "respuesta": "El bádminton"
+    },
+    {
+      "pregunta": "¿Cuántos anillos tiene la bandera olímpica y por qué?",
+      "respuesta": "Cinco, uno por continente"
+    },
+    {
+      "pregunta": "¿Qué llevaba dentro el primer lápiz, plomo o grafito?",
+      "respuesta": "Grafito, nunca plomo"
+    },
+    {
+      "pregunta": "¿Para qué se inventó el plástico de burbujas?",
+      "respuesta": "Para ser papel pintado de pared"
+    },
+    {
+      "pregunta": "¿Qué se vendía al principio en una máquina expendedora, hace dos mil años?",
+      "respuesta": "Agua bendita, en Egipto"
+    },
+    {
+      "pregunta": "¿Qué color tenía la primera zanahoria cultivada?",
+      "respuesta": "Morada"
+    },
+    {
+      "pregunta": "¿Qué hacía al principio la empresa que hoy hace móviles Nokia?",
+      "respuesta": "Papel"
+    },
+    {
+      "pregunta": "¿Cuánto tarda en descomponerse un chicle tirado al suelo?",
+      "respuesta": "Años: es plástico"
+    },
+    {
+      "pregunta": "¿Por qué los botones de hombre y mujer van en lados distintos?",
+      "respuesta": "Por costumbre de cuando vestían criadas a las señoras"
+    },
+    {
+      "pregunta": "¿Qué guarda el agujerito de la tapa de los bolis Bic?",
+      "respuesta": "Es para que entre aire si alguien se lo traga"
+    },
+    {
+      "pregunta": "¿Para qué sirve el bolsillo pequeño de los vaqueros?",
+      "respuesta": "Para el reloj de bolsillo"
+    },
+    {
+      "pregunta": "¿Qué pasa si echas un diente en un vaso de refresco de cola toda la noche?",
+      "respuesta": "Que se mancha, pero no se disuelve"
+    },
+    {
+      "pregunta": "¿Cuántos idiomas se hablan en el mundo, cientos o miles?",
+      "respuesta": "Miles, unos siete mil"
+    },
+    {
+      "pregunta": "¿Qué país tiene tres capitales?",
+      "respuesta": "Sudáfrica"
+    },
+    {
+      "pregunta": "¿Qué dos países están separados por la frontera más larga del mundo?",
+      "respuesta": "Canadá y Estados Unidos"
+    },
+    {
+      "pregunta": "¿En qué país está la ciudad de Toledo además de en España?",
+      "respuesta": "En Estados Unidos, en Ohio"
+    },
+    {
+      "pregunta": "¿Qué mar no tiene costa en ningún sitio?",
+      "respuesta": "El mar de los Sargazos"
+    },
+    {
+      "pregunta": "¿Qué desierto es el más grande del mundo?",
+      "respuesta": "La Antártida, que también es desierto"
+    },
+    {
+      "pregunta": "¿Qué río cruza más países del mundo?",
+      "respuesta": "El Danubio"
+    },
+    {
+      "pregunta": "¿Cuántas islas tiene el archipiélago de Canarias habitadas?",
+      "respuesta": "Ocho"
+    },
+    {
+      "pregunta": "¿Qué país está más al sur, Italia o Grecia?",
+      "respuesta": "Grecia"
+    },
+    {
+      "pregunta": "¿A qué país pertenece la isla de Groenlandia?",
+      "respuesta": "A Dinamarca"
+    }
+  ]
+}
