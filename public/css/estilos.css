@@ -1280,3 +1280,181 @@ body.con-hoja { overflow: hidden; }
 .chip-jugador.listo { border-color: rgba(95, 211, 160, 0.5); color: var(--exito); }
 .chip-jugador.turno { border-color: var(--acento); color: var(--acento); }
 .chip-jugador.ausente { opacity: 0.45; }
+
+/* --- dos estantes de juegos -------------------------------------------- */
+
+.titulo-estante {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--texto-suave);
+}
+.juegos .titulo-estante:not(:first-child) { margin-top: 10px; }
+.estante + .estante { margin-top: 10px; }
+.estante .lista-juegos { margin-top: 5px; }
+
+/* --- Sherlock 13 -------------------------------------------------------- */
+
+.cabecera-turno {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+.cabecera-turno .ronda {
+  margin: 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--acento);
+}
+.cabecera-turno .rol { margin: 0; }
+
+.banner-fallo {
+  color: var(--fallo);
+  background: rgba(244, 121, 127, 0.1);
+  border-color: rgba(244, 121, 127, 0.4);
+}
+
+/* Los simbolos de las cartas */
+.simbolo {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--fondo-alto);
+  border: 1px solid var(--borde);
+}
+.simbolo-icono { font-size: 0.95rem; line-height: 1; }
+.simbolo.grande { width: 34px; height: 34px; }
+.simbolo.grande .simbolo-icono { font-size: 1.3rem; }
+
+/* Las cartas de personaje: tu mano y las que se destapan al final. */
+.mano-cartas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.carta-personaje {
+  flex: 1 1 96px;
+  min-width: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #f6efdd, #e2d6ba);
+  color: #2a2208;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+}
+.carta-personaje strong { font-size: 0.82rem; line-height: 1.15; }
+.carta-simbolos { display: flex; gap: 4px; flex-wrap: wrap; }
+.carta-personaje .simbolo { background: rgba(255, 255, 255, 0.65); border-color: rgba(0, 0, 0, 0.18); }
+.carta-personaje.destapada { margin-top: 8px; }
+
+.manos-finales { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.mano-jugador .rol { margin: 0 0 4px; }
+
+/* Elegir simbolo al preguntar */
+.rejilla-simbolos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin: 10px 0;
+}
+.simbolo-boton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px;
+  border-radius: 11px;
+  border: 1px solid var(--borde);
+  background: var(--fondo-alto);
+  color: var(--texto);
+  font-family: inherit;
+  cursor: pointer;
+}
+.simbolo-boton:active { border-color: var(--acento); }
+.simbolo-boton .simbolo-icono { font-size: 1.35rem; }
+.simbolo-nombre { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-suave); }
+
+.acciones-juego { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.chip-jugador.pulsable { cursor: pointer; }
+
+/* La lista de los trece */
+.personajes { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.personaje { border-radius: 11px; background: var(--fondo-alto); border: 1px solid var(--borde); }
+.personaje.tachado { opacity: 0.45; }
+.personaje.tachado .personaje-nombre { text-decoration: line-through; }
+.personaje.destapado { border-color: var(--acento); }
+.personaje.armado { border-color: var(--fallo); }
+.personaje-cara {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.personaje-nombre { flex: 1; font-size: 0.88rem; font-weight: 650; }
+.personaje-marca {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+.marcas { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px 9px; }
+.marca {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.marca.elegida { border-color: var(--acento); color: var(--acento); }
+.marca.descartar { color: var(--fallo); }
+.marca.sospechar { color: var(--acento); }
+
+/* La tabla de recuentos de la hoja */
+.recuentos { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.recuentos th, .recuentos td { padding: 5px 3px; text-align: center; border-bottom: 1px solid var(--borde); }
+.recuentos .quien-fila { text-align: left; font-weight: 650; white-space: nowrap; padding-right: 7px; }
+.recuentos .cuenta-tope { display: block; font-size: 0.6rem; color: var(--texto-suave); }
+.saber { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 7px; font-weight: 700; font-size: 0.78rem; }
+.saber.exacto { background: rgba(255, 201, 77, 0.18); color: var(--acento); }
+.saber.alguno { background: rgba(95, 211, 160, 0.12); color: var(--exito); }
+.saber.cero { color: var(--texto-suave); }
+
+/* Turno a turno */
+.apuntes { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.apunte { display: flex; gap: 8px; align-items: baseline; font-size: 0.85rem; line-height: 1.35; }
+.apunte-n {
+  flex: 0 0 auto;
+  min-width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--fondo-alto);
+  border: 1px solid var(--borde);
+  font-size: 0.68rem;
+  color: var(--texto-suave);
+}
+.apunte-texto strong { color: var(--texto); }
+.apunte-texto strong.bien { color: var(--exito); }
+.apunte-texto strong.mal { color: var(--fallo); }

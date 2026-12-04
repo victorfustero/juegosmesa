@@ -7,7 +7,10 @@ navegador: no hay que instalar nada.
 Las reglas de cada juego se leen también desde la propia web, tocando *Reglas*
 en el lobby o el nombre del juego en la portada: son estos mismos ficheros.
 
-Juegos disponibles:
+Los juegos van en dos estantes: los **rápidos**, de echar unas risas en diez
+minutos, y los de **cartas**, que piden mesa y cabeza.
+
+Rápidos:
 
 - **TR3S** · 1-8 jugadores — [reglas](REGLAS-TR3S.md)
 - **Mente Vacuna** · 3-12 jugadores — [reglas](REGLAS-MENTEVACUNA.md)
@@ -15,6 +18,10 @@ Juegos disponibles:
 - **Unánimo** · 3-8 jugadores — [reglas](REGLAS-UNANIMO.md)
 - **Fake Artist NY** · 4-10 jugadores — [reglas](REGLAS-FARSANTE.md)
 - **Just One** · 3-8 jugadores — [reglas](REGLAS-JUSTONE.md)
+
+Con cartas:
+
+- **Sherlock 13** · 3-4 jugadores — [reglas](REGLAS-SHERLOCK.md)
 
 ## Arrancar
 
@@ -83,6 +90,7 @@ server/
     unanimo/            Unánimo (reglas + lista de temas)
     farsante/           Fake Artist NY (reglas + categorias y palabras)
     justone/            Just One (reglas + lista de palabras)
+    sherlock/           Sherlock 13 (los 13 personajes y sus simbolos)
   data/palabras.txt     diccionario (no versionado)
 public/
   index.html            las tres pantallas: inicio, lobby y juego
@@ -97,6 +105,7 @@ public/
   js/juegos/unanimo.js          pantallas de Unánimo
   js/juegos/farsante.js         pantallas de Fake Artist NY
   js/juegos/justone.js          pantallas de Just One
+  js/juegos/sherlock.js         pantallas de Sherlock 13
 REGLAS-*.md             las reglas de cada juego, en markdown
 scripts/
   descargar-diccionario.mjs

@@ -1,0 +1,28 @@
+{
+  "credito": "Los 13 personajes y sus simbolos son los del juego Sherlock 13 (Hope S. Hwang, Letheia / Asmodee). Estan aqui porque son las piezas del juego, como las casillas de un tablero: sin ellas no se puede jugar.",
+  "simbolos": [
+    { "id": "pipa", "nombre": "Pipa", "icono": "🚬", "cuantos": 5 },
+    { "id": "bombilla", "nombre": "Bombilla", "icono": "💡", "cuantos": 5 },
+    { "id": "puno", "nombre": "Puño", "icono": "✊", "cuantos": 5 },
+    { "id": "placa", "nombre": "Placa", "icono": "🛡️", "cuantos": 5 },
+    { "id": "libro", "nombre": "Libro", "icono": "📖", "cuantos": 4 },
+    { "id": "collar", "nombre": "Collar", "icono": "📿", "cuantos": 3 },
+    { "id": "ojo", "nombre": "Ojo", "icono": "👁️", "cuantos": 3 },
+    { "id": "calavera", "nombre": "Calavera", "icono": "💀", "cuantos": 3 }
+  ],
+  "personajes": [
+    { "id": "sherlock", "nombre": "Sherlock Holmes", "simbolos": ["pipa", "bombilla", "puno"] },
+    { "id": "watson", "nombre": "John Watson", "simbolos": ["pipa", "ojo", "puno"] },
+    { "id": "mycroft", "nombre": "Mycroft Holmes", "simbolos": ["pipa", "bombilla", "libro"] },
+    { "id": "hudson", "nombre": "Mrs. Hudson", "simbolos": ["pipa", "collar"] },
+    { "id": "morstan", "nombre": "Mary Morstan", "simbolos": ["libro", "collar"] },
+    { "id": "moriarty", "nombre": "James Moriarty", "simbolos": ["calavera", "bombilla"] },
+    { "id": "moran", "nombre": "Sebastian Moran", "simbolos": ["calavera", "puno"] },
+    { "id": "adler", "nombre": "Irene Adler", "simbolos": ["calavera", "bombilla", "collar"] },
+    { "id": "lestrade", "nombre": "Inspector Lestrade", "simbolos": ["placa", "ojo", "libro"] },
+    { "id": "gregson", "nombre": "Inspector Gregson", "simbolos": ["placa", "puno", "libro"] },
+    { "id": "baynes", "nombre": "Inspector Baynes", "simbolos": ["placa", "bombilla"] },
+    { "id": "bradstreet", "nombre": "Inspector Bradstreet", "simbolos": ["placa", "puno"] },
+    { "id": "hopkins", "nombre": "Inspector Hopkins", "simbolos": ["placa", "pipa", "ojo"] }
+  ]
+}

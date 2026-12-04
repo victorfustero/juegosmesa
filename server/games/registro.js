@@ -14,6 +14,7 @@
 //   alSalirJugador(estado, jugadorId, api)   [opcional]
 //   puntuaciones(estado) -> { jugadorId: puntos }
 //   reglas            [opcional] fichero markdown con las reglas del juego
+//   coleccion         [opcional] 'rapidos' (por defecto) o 'cartas'
 //
 // api = { jugadores(), jugadoresConectados(), esAnfitrion(id) }
 //
@@ -29,8 +30,9 @@ import interferencias from './interferencias/index.js';
 import unanimo from './unanimo/index.js';
 import farsante from './farsante/index.js';
 import justone from './justone/index.js';
+import sherlock from './sherlock/index.js';
 
-const JUEGOS = [tr3s, mentevacuna, interferencias, unanimo, farsante, justone];
+const JUEGOS = [tr3s, mentevacuna, interferencias, unanimo, farsante, justone, sherlock];
 
 // Juegos previstos que todavia no estan implementados. Aparecen en el lobby
 // en gris para que se vea por donde va la cosa.
@@ -51,6 +53,7 @@ export function catalogo() {
       minJugadores: j.minJugadores,
       maxJugadores: j.maxJugadores,
       opcionesConfig: j.opcionesConfig,
+      coleccion: j.coleccion ?? 'rapidos',
       configPorDefecto: j.configPorDefecto,
       disponible: true,
       reglas: Boolean(j.reglas),

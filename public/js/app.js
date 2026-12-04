@@ -6,9 +6,12 @@ import interferencias from './juegos/interferencias.js';
 import unanimo from './juegos/unanimo.js';
 import farsante from './juegos/farsante.js';
 import justone from './juegos/justone.js';
+import sherlock from './juegos/sherlock.js';
 import pintarMarkdown from './markdown.js';
 
-const RENDERIZADORES = { tr3s, mentevacuna, interferencias, unanimo, farsante, justone };
+const RENDERIZADORES = {
+  tr3s, mentevacuna, interferencias, unanimo, farsante, justone, sherlock,
+};
 
 const $ = (sel) => document.querySelector(sel);
 const socket = io({ transports: ['websocket', 'polling'] });
@@ -171,6 +174,15 @@ function pintarRecado() {
   recadoReloj = setTimeout(() => { caja.hidden = true; }, 10000);
 }
 
+// Los juegos van en dos estantes: los de echar unas risas en diez minutos y
+// los de cartas, que piden mesa y cabeza.
+const ESTANTES = [
+  { id: 'rapidos', titulo: 'Rápidos' },
+  { id: 'cartas', titulo: 'Con cartas' },
+];
+
+const porEstante = (id) => catalogo.filter((j) => (j.coleccion ?? 'rapidos') === id);
+
 // Cuanta gente hace falta, que es lo primero que se mira al elegir juego.
 function cuantosJuegan(juego) {
   if (!juego?.minJugadores || !juego?.maxJugadores) return '';
@@ -237,7 +249,7 @@ function pintarLobby() {
   }));
 
   const selector = $('#selector-juegos');
-  selector.replaceChildren(...catalogo.map((juego) => {
+  const filaDeJuego = (juego) => {
     const fila = nodo('div', 'juego-fila');
     const boton = nodo('button', 'juego' + (juego.id === estado.juegoId ? ' elegido' : ''));
     boton.type = 'button';
@@ -259,7 +271,19 @@ function pintarLobby() {
     fila.append(boton);
     if (juego.reglas) fila.append(botonReglas(juego));
     return fila;
-  }));
+  };
+
+  const trozos = [];
+  for (const estante of ESTANTES) {
+    const suyos = porEstante(estante.id);
+    if (!suyos.length) continue;
+    // Con un solo estante no hace falta decir de cual se trata.
+    if (ESTANTES.filter((e) => porEstante(e.id).length).length > 1) {
+      trozos.push(nodo('p', 'titulo-estante', estante.titulo));
+    }
+    trozos.push(...suyos.map(filaDeJuego));
+  }
+  selector.replaceChildren(...trozos);
 
   pintarConfig();
 
@@ -506,7 +530,7 @@ fetch('/api/juegos')
   .then((r) => r.json())
   .then((datos) => {
     catalogo = datos.juegos ?? [];
-    $('#lista-juegos-inicio').replaceChildren(...catalogo.map((j) => {
+    const chip = (j) => {
       const li = nodo('li', j.disponible ? 'activo' : '');
       if (j.reglas) {
         const b = nodo('button', 'enlace-juego', j.nombre);
@@ -519,7 +543,20 @@ fetch('/api/juegos')
       const cuantos = cuantosJuegan(j);
       if (cuantos) li.append(nodo('span', 'cuantos', cuantos));
       return li;
+    };
+
+    const pie = $('#lista-juegos-inicio');
+    pie.replaceChildren(...ESTANTES.flatMap((estante) => {
+      const suyos = porEstante(estante.id);
+      if (!suyos.length) return [];
+      const caja = nodo('div', 'estante');
+      caja.append(nodo('p', 'titulo-estante', estante.titulo));
+      const ul = nodo('ul', 'lista-juegos');
+      ul.append(...suyos.map(chip));
+      caja.append(ul);
+      return [caja];
     }));
+
     if (estado) pintar();
   })
   .catch(() => {});
