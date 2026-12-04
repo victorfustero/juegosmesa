@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { clave } from '../../lib/texto.js';
+import { unaTonteria } from '../../lib/bots.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -60,6 +61,16 @@ function elegirRevisor(estado, api) {
   if (anfitrion && anfitrion.id !== estado.quien) return anfitrion.id;
   const otros = api.jugadoresConectados().filter((j) => j.id !== estado.quien);
   return otros[0]?.id ?? null;
+}
+
+// Para que un bot no regale puntos: solo da por buena la respuesta que se
+// parece de verdad a la palabra de la carta.
+function seParecen(intento, palabra) {
+  const a = clave(intento ?? '');
+  const b = clave(palabra ?? '');
+  if (!a || !b) return false;
+  if (a === b || a.includes(b) || b.includes(a)) return true;
+  return a.length >= 4 && b.length >= 4 && a.slice(0, 4) === b.slice(0, 4);
 }
 
 function quienRevisa(estado, api) {
@@ -465,6 +476,32 @@ const justone = {
     }
 
     return { ...base, resultados: estado.resultados };
+  },
+
+  // Da una pista cualquiera, y cuando le toca adivinar dice lo primero. Al
+  // juzgar solo da por buena la respuesta que se parece de verdad a la
+  // palabra, que si no seria regalar puntos.
+  bot(estado, jugadorId, api) {
+    if (estado.pausado) return null;
+
+    if (estado.fase === 'pistas' && jugadorId !== estado.quien) {
+      if (estado.pistas?.[jugadorId]?.listo) return null;
+      return [{ tipo: 'pista', texto: unaTonteria() }, { tipo: 'listo' }];
+    }
+
+    if (estado.fase === 'repaso' && quienRevisa(estado, api) === jugadorId) {
+      return { tipo: 'mostrar' };
+    }
+
+    if (estado.fase === 'adivinando' && jugadorId === estado.quien) {
+      return { tipo: 'adivinar', texto: unaTonteria() };
+    }
+
+    if (estado.fase === 'juicio' && quienRevisa(estado, api) === jugadorId) {
+      return { tipo: 'juzgar', vale: seParecen(estado.intento, estado.palabra) };
+    }
+
+    return null;
   },
 
   puntuaciones(estado) {

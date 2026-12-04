@@ -9,6 +9,8 @@
 // movil y no el lector, porque asi nadie se pierde; y el numero por el que se
 // pregunta lo elige el movil al azar.
 
+import { alAzar, aVeces, garabato } from '../../lib/bots.js';
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,9 +67,17 @@ function montarPreguntas(estado) {
   estado.turno = -1;
 }
 
+// Un bot no puede leer las palabras ni decir si una respuesta vale, asi que
+// la vez de lector solo rueda entre la gente de verdad: una ronda por cabeza.
+const lectores = (jugadores) => {
+  const gente = jugadores.filter((j) => !j.bot).map((j) => j.id);
+  return gente.length ? gente : jugadores.map((j) => j.id);
+};
+
 function nuevaRonda(estado, jugadores) {
   estado.orden = jugadores.map((j) => j.id);
-  estado.lector = estado.orden[(estado.ronda - 1) % estado.orden.length];
+  const turnos = lectores(jugadores);
+  estado.lector = turnos[(estado.ronda - 1) % turnos.length];
   estado.palabras = veintePalabras(estado);
   estado.hojas = Object.fromEntries(banco(estado).map((id) => [id, hojaVacia()]));
   estado.puntosRonda = Object.fromEntries(estado.orden.map((id) => [id, 0]));
@@ -103,6 +113,7 @@ function terminarRonda(estado, api) {
 function siguientePregunta(estado, api) {
   estado.pulsador = null;
   estado.yaProbaron = [];
+  estado.dicho = null;
   estado.turno += 1;
 
   // Nos saltamos las preguntas de quien ya no esta.
@@ -170,7 +181,7 @@ const pictorush = {
     const estado = {
       config: pictorush.normalizarConfig(config),
       ronda: 1,
-      rondas: jugadores.length,
+      rondas: lectores(jugadores).length,
       cuantas: CUANTAS,
       mazo: barajar(PALABRAS.map((_, i) => i)),
       puntos: Object.fromEntries(jugadores.map((j) => [j.id, 0])),
@@ -209,10 +220,22 @@ const pictorush = {
         return;
       }
 
+      // Un bot no tiene voz, asi que escribe su respuesta en la pantalla y
+      // el lector la juzga como si la hubiera oido.
+      case 'decir': {
+        if (!pregunta) return;
+        const esElQueContesta = estado.fase === 'preguntando' && jugadorId === pregunta.jugador;
+        const esElDeLaCampana = estado.fase === 'campana' && jugadorId === estado.pulsador;
+        if (!esElQueContesta && !esElDeLaCampana) return;
+        estado.dicho = String(accion.palabra ?? '').slice(0, 40);
+        return;
+      }
+
       // "No me acuerdo": pasa directo a la campana.
       case 'paso': {
         if (estado.fase !== 'preguntando' || !pregunta) return;
         if (jugadorId !== pregunta.jugador) return;
+        estado.dicho = null;
         if (quedaAlguien(estado)) estado.fase = 'campana';
         else siguientePregunta(estado, api);
         return;
@@ -229,6 +252,7 @@ const pictorush = {
             siguientePregunta(estado, api);
             return;
           }
+          estado.dicho = null;
           if (quedaAlguien(estado)) estado.fase = 'campana';
           else siguientePregunta(estado, api);
           return;
@@ -244,6 +268,7 @@ const pictorush = {
           sumar(estado, quien, PENALIZACION);
           estado.yaProbaron.push(quien);
           estado.pulsador = null;
+          estado.dicho = null;
           if (!quedaAlguien(estado)) siguientePregunta(estado, api);
         }
         return;
@@ -274,7 +299,7 @@ const pictorush = {
         if (estado.fase !== 'final' || !esAnfitrion) return;
         const jugadores = api.jugadores();
         estado.ronda = 1;
-        estado.rondas = jugadores.length;
+        estado.rondas = lectores(jugadores).length;
         estado.puntos = Object.fromEntries(jugadores.map((j) => [j.id, 0]));
         estado.ganadores = null;
         estado.cortada = false;
@@ -370,11 +395,63 @@ const pictorush = {
       base.pulsador = estado.pulsador;
       base.yaProbaron = estado.yaProbaron;
       base.puedoTocar = puedeTocar(estado, jugadorId);
+      base.dicho = estado.dicho ?? null;
       // La palabra de la pregunta es el secreto de la ronda: solo el lector.
       if (soyLector && pregunta) base.palabra = estado.palabras[pregunta.indice];
     }
 
     return base;
+  },
+
+  // Garabatea las veinte de golpe, y cuando le preguntan escribe una palabra
+  // de la ronda: casi siempre la que no era. De lector no puede oir a nadie,
+  // asi que da por buena cualquier respuesta que no haya escrito un bot.
+  bot(estado, jugadorId, api) {
+    const esLector = jugadorId === estado.lector;
+    const pregunta = preguntaAhora(estado);
+
+    if (estado.fase === 'dibujando') {
+      if (esLector) return null;
+      const hoja = estado.hojas[jugadorId];
+      if (!hoja || hoja.some((trazos) => trazos.length)) return null;
+      return hoja.map((_, indice) => ({ tipo: 'dibujo', indice, trazos: garabato() }));
+    }
+
+    if (!pregunta) return null;
+
+    if (esLector) {
+      // Si quien ha contestado es otro bot, lo que ha dicho esta escrito y se
+      // puede juzgar de verdad.
+      if (estado.fase === 'preguntando') {
+        if (!estado.dicho) return null;
+        return { tipo: 'juzgar', acierto: estado.dicho === estado.palabras[pregunta.indice] };
+      }
+      if (estado.fase === 'campana') {
+        if (!estado.pulsador) {
+          return quedaAlguien(estado) ? null : { tipo: 'nadie' };
+        }
+        if (!estado.dicho) return null;
+        return { tipo: 'juzgar', acierto: estado.dicho === estado.palabras[pregunta.indice] };
+      }
+      return null;
+    }
+
+    const meToca = estado.fase === 'preguntando' && pregunta.jugador === jugadorId;
+    const tengoLaCampana = estado.fase === 'campana' && estado.pulsador === jugadorId;
+    if (meToca || tengoLaCampana) {
+      if (estado.dicho) return null;
+      // Se acuerda de vez en cuando; el resto de las veces suelta otra de la
+      // lista, que es justo lo que pasa cuando dibujas en un segundo.
+      const buena = estado.palabras[pregunta.indice];
+      return { tipo: 'decir', palabra: aVeces(0.35) ? buena : alAzar(estado.palabras) };
+    }
+
+    // A la campana se tira siempre que puede: asi la ronda no se atasca.
+    if (estado.fase === 'campana' && !estado.pulsador && puedeTocar(estado, jugadorId)) {
+      return { tipo: 'campana' };
+    }
+
+    return null;
   },
 
   puntuaciones(estado) {

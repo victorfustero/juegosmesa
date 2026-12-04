@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import { clave } from '../../lib/texto.js';
 import { limpiarUnTrazo } from '../../lib/trazos.js';
+import { alAzar, unaRaya, unaTonteria } from '../../lib/bots.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SEGUNDOS = [20, 30, 45, 60];
@@ -417,6 +418,28 @@ const farsante = {
     }
 
     return { ...base, resultados: estado.resultados };
+  },
+
+  // Pinta una raya donde sea y vota a cualquiera. Si le toca ser el falso,
+  // se inventa la palabra, que total.
+  bot(estado, jugadorId) {
+    if (estado.pausado) return null;
+
+    if (estado.fase === 'dibujando' && quienDibuja(estado) === jugadorId) {
+      return { tipo: 'trazo', trazos: unaRaya() };
+    }
+
+    if (estado.fase === 'votando') {
+      if (!estado.orden.includes(jugadorId) || estado.votos[jugadorId]) return null;
+      const otros = estado.orden.filter((id) => id !== jugadorId);
+      return { tipo: 'voto', jugador: alAzar(otros) };
+    }
+
+    if (estado.fase === 'adivinando' && jugadorId === estado.falso) {
+      return { tipo: 'adivinar', texto: unaTonteria() };
+    }
+
+    return null;
   },
 
   puntuaciones(estado) {

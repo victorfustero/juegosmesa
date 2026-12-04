@@ -1744,3 +1744,19 @@ body.con-hoja { overflow: hidden; }
   line-height: 1.2;
   text-align: center;
 }
+
+/* --- bots --------------------------------------------------------------- */
+
+#boton-bot { width: 100%; margin-top: 10px; }
+.jugadores li.es-bot .avatar { background: transparent; border-color: var(--borde); }
+.jugadores li.es-bot .nombre-jugador { color: var(--info); }
+.chip-jugador.bot { border-style: dashed; }
+.dice-bot {
+  text-align: center;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-color: rgba(124, 176, 255, 0.45);
+}
+.dice-bot strong { font-size: 1.3rem; color: var(--info); }

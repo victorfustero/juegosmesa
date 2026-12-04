@@ -241,17 +241,38 @@ function pintarLobby() {
 
   const lista = $('#lista-jugadores');
   lista.replaceChildren(...estado.jugadores.map((j) => {
-    const li = nodo('li', j.conectado ? '' : 'ausente');
-    li.append(nodo('span', 'avatar', iniciales(j.nombre)));
+    const li = nodo('li', [j.conectado ? '' : 'ausente', j.bot ? 'es-bot' : ''].filter(Boolean).join(' '));
+    li.append(nodo('span', 'avatar', j.bot ? '🤖' : iniciales(j.nombre)));
 
     const bloque = nodo('div', 'quien-bloque');
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    bloque.append(nodo('span', 'rol', j.bot ? 'Bot' : (j.esAnfitrion ? 'Anfitrión' : 'Invitado')));
     li.append(bloque);
 
-    if (!j.conectado) li.append(nodo('span', 'insignia gris', 'sin conexión'));
+    if (j.bot && estado.soyAnfitrion) {
+      const fuera = nodo('button', 'boton pequeno fantasma', 'Quitar');
+      fuera.type = 'button';
+      fuera.addEventListener('click', () => {
+        socket.emit('sala:bot', { accion: 'quitar', jugadorId: j.id }, (r) => {
+          if (!r?.ok) avisar('#aviso-lobby', r?.error);
+        });
+      });
+      li.append(fuera);
+    } else if (!j.conectado) {
+      li.append(nodo('span', 'insignia gris', 'sin conexión'));
+    }
     return li;
   }));
+
+  // Bots: para probar un juego o para completar una mesa corta.
+  const sentarBot = $('#boton-bot');
+  if (sentarBot) {
+    const juegoElegido = catalogo.find((j) => j.id === estado.juegoId);
+    const lleno = juegoElegido ? estado.jugadores.length >= juegoElegido.maxJugadores : false;
+    sentarBot.hidden = !estado.soyAnfitrion;
+    sentarBot.disabled = lleno;
+    sentarBot.textContent = lleno ? 'La mesa está llena' : '🤖 Sentar un bot';
+  }
 
   const selector = $('#selector-juegos');
   const filaDeJuego = (juego) => {
@@ -495,6 +516,12 @@ $('#boton-confirmar-salir').addEventListener('click', () => {
     estado = null;
     pintar();
     if (codigo) avisar('#aviso-inicio', `Has salido de la sala ${codigo}.`);
+  });
+});
+
+$('#boton-bot')?.addEventListener('click', () => {
+  socket.emit('sala:bot', { accion: 'sentar' }, (r) => {
+    if (!r?.ok) avisar('#aviso-lobby', r?.error);
   });
 });
 

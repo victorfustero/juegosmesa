@@ -6,6 +6,7 @@
 import {
   nodo, tarjeta, boton, plegable, panelJugadoresCompacto, controlesAnfitrion,
   cabeceraTiempo, pintarReloj, enumerar,
+  rolDe,
 } from '../ui.js';
 import { crearLienzo, vistaDibujo } from '../lienzo.js';
 
@@ -128,21 +129,34 @@ function montarPregunta(contenedor, estado, acciones) {
   }
   partes.push(cab);
 
+  // Un bot no habla: escribe lo que dice y el lector lo juzga igual.
+  const quienHabla = enCampana ? juego.pulsador : pregunta.jugador;
+  const hablaUnBot = Boolean(estado.jugadores.find((j) => j.id === quienHabla)?.bot);
+  const esperandoAlBot = hablaUnBot && !juego.dicho;
+
   const banner = nodo('div', `banner ${meToca && !enCampana ? 'banner-turno' : 'banner-espera'}`);
   if (enCampana) {
     banner.append(nodo('strong', null, juego.pulsador
       ? `🔔 ${acciones.nombreDe(juego.pulsador)}`
       : '🔔 ¡Campana!'));
     banner.append(nodo('span', null, juego.pulsador
-      ? 'Que lo diga en voz alta.'
+      ? (hablaUnBot ? 'A ver qué contesta.' : 'Que lo diga en voz alta.')
       : `${aQuien} no se acuerda. El primero que toque se lo lleva.`));
   } else if (meToca) {
     banner.append(nodo('strong', null, 'Te toca a ti'));
     banner.append(nodo('span', null, 'Mira tu dibujo y dilo en voz alta.'));
   } else {
     banner.append(nodo('strong', null, `Le toca a ${aQuien}`));
+    if (hablaUnBot) banner.append(nodo('span', null, 'A ver qué contesta.'));
   }
   partes.push(banner);
+
+  if (juego.dicho) {
+    const dice = nodo('div', 'tarjeta dice-bot');
+    dice.append(nodo('span', 'etiqueta', `${acciones.nombreDe(quienHabla)} dice`));
+    dice.append(nodo('strong', null, juego.dicho));
+    partes.push(dice);
+  }
 
   // Todos miran su propio dibujo: es la misma palabra para todos.
   if (!juego.soyLector) {
@@ -155,6 +169,9 @@ function montarPregunta(contenedor, estado, acciones) {
     if (enCampana && !juego.pulsador) {
       botones.append(boton('boton pequeno', 'Nadie lo sabe',
         () => acciones.enviar({ tipo: 'nadie' })));
+    } else if (esperandoAlBot) {
+      // Al bot hay que dejarle escribir lo suyo antes de decirle que no vale.
+      botones.append(nodo('p', 'pista', `${acciones.nombreDe(quienHabla)} lo está pensando...`));
     } else {
       botones.append(boton('boton principal', 'Vale',
         () => acciones.enviar({ tipo: 'juzgar', acierto: true })));
@@ -200,7 +217,7 @@ function marcador(estado, titulo) {
     li.append(nodo('span', 'medalla', ganadores.has(j.id) ? '\u{1F3C6}' : `${i + 1}.º`));
     const bloque = nodo('div', 'quien-bloque');
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    bloque.append(nodo('span', 'rol', rolDe(j)));
     li.append(bloque);
     const suma = juego.puntosRonda?.[j.id];
     if (suma) li.append(nodo('span', 'suma', suma > 0 ? `+${suma}` : String(suma)));

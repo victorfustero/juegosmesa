@@ -11,6 +11,8 @@
 // propia. El recuento de quien ha hecho que pareja lo lleva el servidor, que
 // es justo la parte pesada de la hoja de puntuacion.
 
+import { alAzar } from '../../lib/bots.js';
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -382,6 +384,35 @@ const twins = {
         puntosRonda: estado.puntosRonda,
       },
     };
+  },
+
+  // Empareja a lo loco y anuncia la primera pareja que le quede.
+  bot(estado, jugadorId) {
+    if (estado.pausado) return null;
+
+    if (estado.fase === 'emparejando') {
+      if (estado.listos.includes(jugadorId)) return null;
+      const puestas = usadas(estado, jugadorId);
+      const sueltas = estado.imagenes.filter((id) => !puestas.has(id));
+      const hechas = (estado.elecciones[jugadorId] ?? []).length;
+      const jugadas = [];
+      for (let i = hechas; i < PAREJAS && sueltas.length >= 2; i += 1) {
+        const a = sueltas.splice(Math.floor(Math.random() * sueltas.length), 1)[0];
+        const b = sueltas.splice(Math.floor(Math.random() * sueltas.length), 1)[0];
+        jugadas.push({ tipo: 'pareja', a, b });
+      }
+      jugadas.push({ tipo: 'listo' });
+      return jugadas;
+    }
+
+    if (estado.fase === 'anunciando') {
+      if (estado.orden[estado.anunciante] !== jugadorId) return null;
+      const mias = estado.pendientes[jugadorId] ?? [];
+      if (!mias.length) return null;
+      return { tipo: 'anunciar', indice: Math.floor(Math.random() * mias.length) };
+    }
+
+    return null;
   },
 
   puntuaciones(estado) {

@@ -5,6 +5,7 @@
 import {
   nodo, tarjeta, boton, cabeceraTiempo, panelJugadoresCompacto,
   bannerPausa, controlesAnfitrion, pintarReloj, enumerar,
+  rolDe,
 } from '../ui.js';
 
 let montaje = null;
@@ -218,7 +219,7 @@ function marcador(estado, titulo) {
     li.append(nodo('span', 'medalla', ganadores.has(j.id) ? '\u{1F3C6}' : `${i + 1}.º`));
     const bloque = nodo('div', 'quien-bloque');
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    bloque.append(nodo('span', 'rol', rolDe(j)));
     li.append(bloque);
     const suma = juego.puntosRonda?.[j.id];
     if (suma) li.append(nodo('span', 'suma', `+${suma}`));

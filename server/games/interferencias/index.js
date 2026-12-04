@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { limpiarTrazos } from '../../lib/trazos.js';
+import { garabato, unaTonteria } from '../../lib/bots.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const DURACIONES = [60, 90, 120, 180];
@@ -355,6 +356,18 @@ const interferencias = {
   },
 
   // Este juego no lleva marcador: no se gana, se sobrevive.
+  // Cuando le toca escribir, escribe una palabra suelta; cuando le toca
+  // dibujar, hace cuatro rayas. En este juego eso casi ni se nota.
+  bot(estado, jugadorId) {
+    if (estado.pausado || estado.fase !== 'turno') return null;
+    if (cadenaDe(estado, jugadorId) < 0) return null;
+    if (estado.entregas?.[jugadorId]?.listo) return null;
+
+    return tipoDePaso(estado.paso) === 'texto'
+      ? { tipo: 'listo', texto: unaTonteria() }
+      : { tipo: 'listo', trazos: garabato() };
+  },
+
   puntuaciones() {
     return {};
   },

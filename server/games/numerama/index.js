@@ -10,6 +10,8 @@
 // diez por el movil, aunque la casilla 10 y la 11 siguen siendo vecinas; el
 // movil separa las suites solo y las separa de la mejor forma posible.
 
+import { dado } from '../../lib/bots.js';
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -291,6 +293,23 @@ const numerama = {
     }
 
     return { ...base, resultados: estado.resultados };
+  },
+
+  // El bot pone la ficha mas o menos donde le tocaria por su valor, y si esa
+  // esta ocupada, en la libre mas cercana. No mira nada mas.
+  bot(estado, jugadorId) {
+    if (estado.fase !== 'colocando') return null;
+    if (estado.colocadas[jugadorId] !== undefined) return null;
+    const hoja = estado.hojas[jugadorId];
+    if (!hoja) return null;
+
+    const libres = hoja.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0);
+    if (!libres.length) return null;
+
+    const valor = estado.ficha === COMODIN ? 15 : estado.ficha;
+    const sitio = Math.round((valor / 30) * (CASILLAS - 1)) + dado(3) - 1;
+    libres.sort((a, b) => Math.abs(a - sitio) - Math.abs(b - sitio));
+    return { tipo: 'colocar', casilla: libres[0] };
   },
 
   puntuaciones(estado) {

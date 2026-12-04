@@ -10,6 +10,8 @@
 // alta, como en la mesa; el movil reparte los peces, guarda la pregunta y
 // lleva los puntos.
 
+import { alAzar, aVeces } from '../../lib/bots.js';
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -263,6 +265,24 @@ const pescao = {
         puntosRonda: estado.puntosRonda,
       },
     };
+  },
+
+  // El bot solo sabe hacer de pescador, y pesca a bulto. Lo de inventarse la
+  // respuesta lo hace de viva voz quien juegue con el.
+  bot(estado, jugadorId) {
+    if (jugadorId !== estado.pescador) return null;
+
+    if (estado.fase === 'leyendo') return { tipo: 'empezarPesca' };
+
+    if (estado.fase === 'pescando') {
+      const sueltos = banco(estado).filter((id) => !estado.pillados.includes(id));
+      if (!sueltos.length) return { tipo: 'plantarse' };
+      // A veces se planta con lo que lleva, como haria cualquiera.
+      if (estado.pillados.length && aVeces(0.35)) return { tipo: 'plantarse' };
+      return { tipo: 'pescar', jugador: alAzar(sueltos) };
+    }
+
+    return null;
   },
 
   puntuaciones(estado) {

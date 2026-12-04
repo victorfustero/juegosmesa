@@ -5,6 +5,7 @@
 import {
   nodo, tarjeta, boton, cabeceraTiempo, panelJugadoresCompacto,
   bannerPausa, controlesAnfitrion, pintarReloj, enumerar, plegable,
+  rolDe,
 } from '../ui.js';
 
 let montaje = null;
@@ -52,7 +53,7 @@ function marcador(estado, titulo) {
 
     const bloque = nodo('div', 'quien-bloque');
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    bloque.append(nodo('span', 'rol', rolDe(j)));
     li.append(bloque);
 
     // Lo de la ronda y el bono se ensenan aparte, para que se vea de donde

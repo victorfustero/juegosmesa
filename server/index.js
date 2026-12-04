@@ -124,6 +124,29 @@ io.on('connection', (socket) => {
     }
   });
 
+  // Bots: jugadores de mentira para completar la mesa. Solo el anfitrion.
+  socket.on('sala:bot', ({ accion, jugadorId } = {}, cb) => {
+    const sala = salaActual();
+    if (!sala) return responder(cb, { ok: false, error: 'No estás en ninguna sala' });
+    if (sala.anfitrionId !== socket.data.jugadorId) {
+      return responder(cb, { ok: false, error: 'Solo el anfitrión puede sentar bots' });
+    }
+    try {
+      if (accion === 'quitar') {
+        const fuera = sala.quitarBot(jugadorId);
+        if (!fuera) return responder(cb, { ok: false, error: 'Ese bot no está en la sala' });
+        sala.anotar(`${fuera.nombre} se levanta de la mesa.`);
+      } else {
+        const bot = sala.anadirBot();
+        sala.anotar(`${bot.nombre} se sienta a jugar. Es un bot: juega legal, pero no piensa.`);
+      }
+      difundir(sala);
+      responder(cb, { ok: true });
+    } catch (err) {
+      responder(cb, { ok: false, error: err.message });
+    }
+  });
+
   socket.on('partida:empezar', ({ config } = {}, cb) => {
     const sala = salaActual();
     if (!sala) return responder(cb, { ok: false, error: 'No estás en ninguna sala' });

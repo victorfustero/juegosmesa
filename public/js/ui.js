@@ -60,17 +60,23 @@ export function cabeceraTiempo(titulo) {
   return { caja, relojEl, relleno };
 }
 
+// Lo que pone debajo del nombre de cada uno. Los bots van marcados: quien
+// mira la lista tiene que saber de un vistazo con quién juega.
+export const rolDe = (j) => (j.bot ? 'Bot' : (j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+
+export const avatarDe = (j) => (j.bot ? '🤖' : (j.nombre ?? '?').charAt(0));
+
 // Lista de jugadores con su nombre y si es anfitrión o invitado.
 // `insignia` devuelve el nodo de estado que va a la derecha de cada uno.
 export function panelJugadores(estado, titulo, insignia) {
   const lista = nodo('ul', 'jugadores');
   for (const j of estado.jugadores) {
-    const li = nodo('li', j.conectado ? '' : 'ausente');
-    li.append(nodo('span', 'avatar', (j.nombre ?? '?').charAt(0)));
+    const li = nodo('li', [j.conectado ? '' : 'ausente', j.bot ? 'es-bot' : ''].filter(Boolean).join(' '));
+    li.append(nodo('span', 'avatar', avatarDe(j)));
 
     const bloque = nodo('div', 'quien-bloque');
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    bloque.append(nodo('span', 'rol', rolDe(j)));
     li.append(bloque);
 
     if (!j.conectado) li.append(nodo('span', 'insignia gris', 'sin conexión'));
@@ -89,7 +95,7 @@ export function panelJugadoresCompacto(estado, marca) {
   const tira = nodo('div', 'tira-jugadores');
   for (const j of estado.jugadores) {
     const m = marca?.(j) ?? {};
-    const clases = ['chip-jugador', m.clase, j.conectado ? '' : 'ausente'];
+    const clases = ['chip-jugador', m.clase, j.bot ? 'bot' : '', j.conectado ? '' : 'ausente'];
     const chip = nodo('span', clases.filter(Boolean).join(' '));
     chip.append(nodo('span', null, j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
     if (m.nota) chip.append(nodo('span', 'chip-nota', m.nota));

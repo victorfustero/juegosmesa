@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { clave } from '../../lib/texto.js';
+import { tonterias } from '../../lib/bots.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const DURACIONES = [60, 90, 120, 180];
@@ -371,6 +372,17 @@ const unanimo = {
     }
 
     return { ...base, resultados: estado.resultados };
+  },
+
+  // Rellena los huecos con palabras sueltas que no tienen nada que ver con
+  // el tema. Coincidir, coincide poco.
+  bot(estado, jugadorId) {
+    if (estado.pausado || estado.fase !== 'escribiendo') return null;
+    if (estado.respuestas?.[jugadorId]?.listo) return null;
+    return [
+      ...tonterias(estado.config.palabras).map((texto, indice) => ({ tipo: 'palabra', indice, texto })),
+      { tipo: 'listo' },
+    ];
   },
 
   puntuaciones(estado) {

@@ -5,6 +5,7 @@
 import {
   nodo, tarjeta, boton, bola, leyenda, plegable, cabeceraTiempo, panelJugadores,
   bannerPausa, controlesAnfitrion, pintarReloj,
+  rolDe,
 } from '../ui.js';
 
 const MARCA_ENYE = '\u0001';
@@ -434,7 +435,7 @@ function montarResultados(contenedor, estado, acciones) {
 
     const bloque = nodo('div', 'quien-bloque');
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    bloque.append(nodo('span', 'rol', rolDe(j)));
     li.append(bloque);
 
     const ronda = resultados?.totalesRonda?.[j.id];

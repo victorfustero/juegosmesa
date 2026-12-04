@@ -4,6 +4,7 @@
 import {
   nodo, tarjeta, boton, cabeceraTiempo, panelJugadores,
   bannerPausa, controlesAnfitrion, pintarReloj, enumerar,
+  rolDe,
 } from '../ui.js';
 import { COLORES, crearLienzo, vistaDibujo } from '../lienzo.js';
 
@@ -76,7 +77,7 @@ function marcador(estado, titulo) {
 
     const bloque = nodo('div', 'quien-bloque');
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    bloque.append(nodo('span', 'rol', rolDe(j)));
     li.append(bloque);
 
     const suma = juego.resultados?.puntosRonda?.[j.id];

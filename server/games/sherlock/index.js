@@ -10,6 +10,8 @@
 // asi que la hoja de indicios la lleva el movil y apunta sola lo que se ha
 // dicho en voz alta. Deducir sigue siendo cosa tuya.
 
+import { alAzar, aVeces } from '../../lib/bots.js';
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -303,6 +305,28 @@ const sherlock = {
         }
         : null,
     };
+  },
+
+  // Pregunta por un simbolo al azar y, de vez en cuando, acusa a un
+  // personaje que no haya salido. Deducir, lo que se dice deducir, nada.
+  bot(estado, jugadorId) {
+    if (estado.fase !== 'jugando') return null;
+    if (estado.orden[estado.turno] !== jugadorId) return null;
+    if (estado.fuera.includes(jugadorId)) return null;
+
+    const mios = new Set(cartasDe(estado, jugadorId));
+    const sospechosos = PERSONAJES.map((p) => p.id).filter((id) => !mios.has(id));
+
+    // Cuantas mas preguntas lleva la mano, mas se anima a acusar.
+    const acusa = sospechosos.length && aVeces(0.08 + (estado.registro?.length ?? 0) * 0.02);
+    if (acusa) return { tipo: 'acusar', personaje: alAzar(sospechosos) };
+
+    const simbolo = alAzar(SIMBOLOS.map((s) => s.id));
+    if (aVeces(0.5)) {
+      const otros = estado.orden.filter((id) => id !== jugadorId);
+      return { tipo: 'cuantosTiene', simbolo, jugador: alAzar(otros) };
+    }
+    return { tipo: 'quienTiene', simbolo };
   },
 
   puntuaciones(estado) {

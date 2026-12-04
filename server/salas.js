@@ -3,11 +3,17 @@
 // para partidas de 15 minutos entre amigos es mas que suficiente.
 
 import { codigoSala, idAleatorio } from './lib/ids.js';
+import { nombreLibre } from './lib/bots.js';
 import { obtenerJuego } from './games/registro.js';
 
 const GRACIA_DESCONEXION_MS = 2 * 60 * 1000; // margen para recargar la pagina
 const CADUCIDAD_SALA_MS = 30 * 60 * 1000;    // sala vacia que se borra sola
 const MAX_JUGADORES = 12;
+// Lo que tarda un bot en "pensar" la jugada, para que no vaya todo de golpe.
+const PAUSA_BOT_MS = [500, 1500];
+// Tope de jugadas seguidas de bots sin que intervenga nadie, por si un juego
+// se queda dando vueltas.
+const TOPE_BOTS = 2000;
 
 // "Ana", "Ana y Bea", "Ana, Bea y Caro".
 function enumerar(cosas) {
@@ -33,6 +39,8 @@ export class Sala {
     // para que llegue a todos aunque uno este recargando la pagina.
     this.aviso = null;
     this.avisos = 0;
+    this.temporizadorBots = null;
+    this.pasosBots = 0;
   }
 
   anotar(texto) {
@@ -50,6 +58,19 @@ export class Sala {
 
   listaConectados() {
     return this.listaJugadores().filter((j) => j.conectado);
+  }
+
+  listaBots() {
+    return this.listaJugadores().filter((j) => j.bot);
+  }
+
+  // La gente de verdad: la sala es suya, y es la que decide si sigue viva.
+  listaHumanos() {
+    return this.listaJugadores().filter((j) => !j.bot);
+  }
+
+  listaHumanosConectados() {
+    return this.listaHumanos().filter((j) => j.conectado);
   }
 
   api() {
@@ -90,12 +111,99 @@ export class Sala {
     };
     this.jugadores.set(jugador.id, jugador);
     this.anfitrionId ??= jugador.id;
+    this.moverBots();
 
     if (this.fase === 'jugando' && this.estadoJuego) {
       this.juego?.alEntrarJugador?.(this.estadoJuego, jugador.id);
     }
     return jugador;
   }
+
+  // ------------------------------------------------------------------ bots
+
+  anadirBot() {
+    if (this.jugadores.size >= MAX_JUGADORES) throw new Error('La sala está llena');
+    const juego = this.juego;
+    if (juego && this.jugadores.size >= juego.maxJugadores) {
+      throw new Error(`${juego.nombre} admite como mucho ${juego.maxJugadores} jugadores`);
+    }
+    if (this.fase !== 'lobby') throw new Error('Los bots se sientan antes de empezar');
+
+    const bot = {
+      id: `bot-${idAleatorio()}`,
+      nombre: nombreLibre(this.listaJugadores().map((j) => j.nombre)),
+      conectado: true,
+      socketId: null,
+      desdeDesconexion: null,
+      bot: true,
+    };
+    this.jugadores.set(bot.id, bot);
+    this.ultimaActividad = Date.now();
+    return bot;
+  }
+
+  quitarBot(jugadorId) {
+    const bot = this.jugadores.get(jugadorId);
+    if (!bot?.bot) return null;
+    this.jugadores.delete(bot.id);
+    this.ultimaActividad = Date.now();
+    if (this.fase === 'jugando') {
+      const cortada = this.cortarSiFaltaGente();
+      if (!cortada) this.avisarAlJuego(bot.id);
+    }
+    return bot;
+  }
+
+  // Un bot mueve cada vez, con su pausa, para que se vea lo que pasa. Si no
+  // hay nada que hacer se para y ya volvera cuando cambie algo.
+  moverBots() {
+    this.pararBots();
+    if (this.fase !== 'jugando' || !this.estadoJuego) return;
+    const juego = this.juego;
+    if (typeof juego?.bot !== 'function') return;
+    const bots = this.listaBots();
+    if (!bots.length) return;
+    if (this.pasosBots > TOPE_BOTS) return;
+
+    const [min, max] = PAUSA_BOT_MS;
+    this.temporizadorBots = setTimeout(() => {
+      this.temporizadorBots = null;
+      if (this.fase !== 'jugando' || !this.estadoJuego) return;
+
+      let movio = false;
+      for (const bot of this.listaBots()) {
+        let accion = null;
+        try {
+          accion = juego.bot(this.estadoJuego, bot.id, this.api());
+        } catch (err) {
+          console.error('[bot]', juego.id, err);
+        }
+        if (!accion) continue;
+        // Un bot puede soltar varias jugadas de una (las seis palabras de TR3S,
+        // por ejemplo): se cuentan como un solo movimiento.
+        this.pasosBots += 1;
+        for (const una of Array.isArray(accion) ? accion : [accion]) {
+          this.juego?.accion(this.estadoJuego, bot.id, una, this.api());
+        }
+        movio = true;
+        break;
+      }
+
+      if (!movio) return;
+      this.ultimaActividad = Date.now();
+      this.replanificar();
+      this.alCambiar?.(this);
+      this.moverBots();
+    }, min + Math.random() * (max - min));
+    this.temporizadorBots.unref?.();
+  }
+
+  pararBots() {
+    if (this.temporizadorBots) clearTimeout(this.temporizadorBots);
+    this.temporizadorBots = null;
+  }
+
+  // --------------------------------------------------------------- jugadores
 
   marcarDesconectado(jugadorId) {
     const jugador = this.jugadores.get(jugadorId);
@@ -140,6 +248,7 @@ export class Sala {
     if (this.fase !== 'jugando' || !this.estadoJuego) return;
     this.juego?.alSalirJugador?.(this.estadoJuego, jugadorId, this.api());
     this.replanificar();
+    this.moverBots();
   }
 
   // Una partida empezada que se queda sin gente no se puede seguir jugando.
@@ -154,9 +263,10 @@ export class Sala {
     return true;
   }
 
+  // El mando de la sala nunca es de un bot.
   reasignarAnfitrion() {
     if (this.anfitrionId && this.jugadores.get(this.anfitrionId)?.conectado) return;
-    const relevo = this.listaConectados()[0] ?? this.listaJugadores()[0] ?? null;
+    const relevo = this.listaHumanosConectados()[0] ?? this.listaHumanos()[0] ?? null;
     this.anfitrionId = relevo?.id ?? null;
   }
 
@@ -185,9 +295,10 @@ export class Sala {
     return true;
   }
 
+  // Una sala en la que solo quedan bots esta vacia: nadie los esta mirando.
   caducada() {
-    if (this.jugadores.size === 0) return Date.now() - this.ultimaActividad > 60 * 1000;
-    if (this.listaConectados().length > 0) return false;
+    if (this.listaHumanos().length === 0) return Date.now() - this.ultimaActividad > 60 * 1000;
+    if (this.listaHumanosConectados().length > 0) return false;
     return Date.now() - this.ultimaActividad > CADUCIDAD_SALA_MS;
   }
 
@@ -218,13 +329,16 @@ export class Sala {
     this.estadoJuego = juego.crear(jugadores, this.config);
     this.fase = 'jugando';
     this.ultimaActividad = Date.now();
+    this.pasosBots = 0;
     this.replanificar();
+    this.moverBots();
   }
 
   volverAlLobby() {
     this.fase = 'lobby';
     this.estadoJuego = null;
     this.pararTemporizador();
+    this.pararBots();
     this.ultimaActividad = Date.now();
   }
 
@@ -232,7 +346,9 @@ export class Sala {
     if (this.fase !== 'jugando' || !this.estadoJuego) return;
     this.juego?.accion(this.estadoJuego, jugadorId, accion, this.api());
     this.ultimaActividad = Date.now();
+    this.pasosBots = 0;
     this.replanificar();
+    this.moverBots();
   }
 
   // ------------------------------------------------------------ temporizador
@@ -253,7 +369,9 @@ export class Sala {
       this.temporizador = null;
       if (!this.estadoJuego) return;
       this.juego?.tick(this.estadoJuego, this.api());
+      this.pasosBots = 0;
       this.replanificar();
+      this.moverBots();
       this.alCambiar?.(this);
     }, espera);
   }
@@ -277,6 +395,7 @@ export class Sala {
         id: j.id,
         nombre: j.nombre,
         conectado: j.conectado,
+        bot: Boolean(j.bot),
         esAnfitrion: j.id === this.anfitrionId,
         puntos: this.estadoJuego ? (juego?.puntuaciones(this.estadoJuego)?.[j.id] ?? 0) : 0,
       })),
@@ -315,6 +434,7 @@ export class Salas {
   borrar(codigo) {
     const sala = this.salas.get(codigo);
     sala?.pararTemporizador();
+    sala?.pararBots();
     this.salas.delete(codigo);
   }
 
@@ -327,6 +447,7 @@ export class Salas {
       }
       if (cambios) {
         sala.replanificar();
+        sala.moverBots();
         this.alCambiar?.(sala);
       }
     }

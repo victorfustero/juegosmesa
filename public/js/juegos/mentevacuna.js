@@ -4,6 +4,7 @@
 import {
   nodo, tarjeta, boton, cabeceraTiempo, panelJugadoresCompacto, plegable,
   bannerPausa, controlesAnfitrion, pintarReloj,
+  rolDe,
 } from '../ui.js';
 
 let montaje = null;
@@ -37,7 +38,7 @@ function marcador(estado, titulo) {
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
     bloque.append(nodo('span', 'rol', j.id === juego.vaca
       ? 'Con la vaca rosa: no puede ganar'
-      : (j.esAnfitrion ? 'Anfitrión' : 'Invitado')));
+      : (rolDe(j))));
     li.append(bloque);
 
     const ronda = juego.resultados?.puntosRonda?.[j.id];

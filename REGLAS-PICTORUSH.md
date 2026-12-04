@@ -60,6 +60,11 @@ puntos sume.
   pantallas de los demás.
 - **[casa] Al acabar la ronda puedes ver tus veinte garabatos** con la palabra
   que era cada uno. Es la mitad de la diversión.
+- **[casa] Un bot nunca hace de lector.** El lector lee las respuestas en voz
+  alta y dice si valen, y eso no lo puede hacer un bot: la vez de lector solo
+  rueda entre la gente, así que hay una ronda por persona de verdad. Cuando
+  le preguntan a un bot, lo que contesta sale escrito en la pantalla y el
+  lector lo juzga igual que si lo hubiera oído.
 - **[casa] Si se va el lector**, que era quien tenía las palabras, la ronda se
   anula y no cuenta. Si se va cualquier otro, la ronda sigue y sus preguntas
   se saltan.

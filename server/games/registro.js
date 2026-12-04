@@ -12,11 +12,14 @@
 //   estadoPublico(estado, jugadorId, jugadores)
 //   alEntrarJugador(estado, jugadorId)   [opcional]
 //   alSalirJugador(estado, jugadorId, api)   [opcional]
+//   bot(estado, jugadorId, api)   [opcional] una jugada legal, o varias en
+//                                 un array, o null si no le toca mover
 //   puntuaciones(estado) -> { jugadorId: puntos }
 //   reglas            [opcional] fichero markdown con las reglas del juego
 //   coleccion         [opcional] 'rapidos' (por defecto) o 'cartas'
 //
 // api = { jugadores(), jugadoresConectados(), esAnfitrion(id) }
+// Los jugadores que son bots llevan `bot: true`.
 //
 // Dos cosas que da por supuestas la sala:
 //   - el estado tiene una `fase`, y vale 'final' cuando la partida ha

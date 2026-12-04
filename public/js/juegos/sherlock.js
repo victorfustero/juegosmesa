@@ -5,6 +5,7 @@
 
 import {
   nodo, tarjeta, boton, panelJugadoresCompacto, enumerar,
+  rolDe,
 } from '../ui.js';
 
 let montaje = null;
@@ -530,7 +531,7 @@ function montarFinal(contenedor, estado, acciones) {
     li.append(nodo('span', 'medalla', j.id === r?.ganador ? '\u{1F3C6}' : `${i + 1}.º`));
     const bloque = nodo('div', 'quien-bloque');
     bloque.append(nodo('span', 'nombre-jugador', j.nombre + (j.id === estado.yo ? ' (tú)' : '')));
-    bloque.append(nodo('span', 'rol', j.esAnfitrion ? 'Anfitrión' : 'Invitado'));
+    bloque.append(nodo('span', 'rol', rolDe(j)));
     li.append(bloque);
     li.append(nodo('span', 'total', String(j.puntos)));
     lista.append(li);

@@ -66,6 +66,28 @@ Cada pestaña es un jugador distinto, con su nombre y sus puntos, y lo dice en
 el título de la pestaña y debajo del logo. Aguanta recargas. Vale igual en el
 móvil o en la versión publicada.
 
+### Bots
+
+Si faltan manos, el anfitrión puede **sentar bots** en el lobby: un botón
+debajo de la lista de jugadores, uno por cada toque, y se quitan igual. Solo
+antes de empezar; una vez repartido, la mesa es la que es.
+
+Un bot **juega legal pero no piensa**: el juego le dice qué jugadas valen en
+cada momento y elige una al azar. Cuando hay que escribir algo, escribe una
+palabra cualquiera de su vocabulario (sesenta palabras corrientes); cuando hay
+que dibujar, hace un garabato de dos rayas. No mira lo que han hecho los
+demás ni intenta ganar: están para completar una mesa corta y para probar
+pantallas sin reunir a nadie.
+
+Mueve uno cada medio segundo o segundo y medio, para que se note que hay
+alguien al otro lado y no salten todos a la vez. Nunca son anfitrión, no
+cuentan para dar la sala por viva (una sala con solo bots se cierra sola) y
+hay cosas que no pueden hacer: en Picto Rush no leen, porque el lector tiene
+que oír las respuestas y decir si valen.
+
+Cómo piensa cada uno está en su juego, en la función `bot()`; lo que tienen
+en común (nombres, palabras, garabatos) en `server/lib/bots.js`.
+
 ### Diccionario
 
 `npm run diccionario` descarga una lista de palabras en castellano y la deja en
@@ -166,6 +188,10 @@ Escribe sus reglas en un `REGLAS-TUJUEGO.md` en la raíz y decláralo en el
 módulo con `reglas: 'REGLAS-TUJUEGO.md'`. El servidor lo sirve en
 `/api/reglas/tujuego` y la web lo enseña tal cual, así que las reglas se
 escriben una vez y valen para GitHub y para el móvil.
+
+Si quieres que los bots sepan jugarlo, añade un `bot(estado, jugadorId, api)`
+que devuelva una jugada legal (o varias en un array, o `null` si no le toca
+mover). Sin esa función los bots se sientan igual, pero se quedan mirando.
 
 Si tu juego manda cambios muy a menudo que solo afectan a quien los hace (ir
 guardando un dibujo, por ejemplo), ponlos en `accionesCalladas` para que el

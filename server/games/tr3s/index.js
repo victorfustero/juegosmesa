@@ -9,6 +9,7 @@
 // terminar antes es 3/2/1 para los tres primeros y solo si sus 6 palabras son
 // validas, y la coincidencia se compara linea a linea.
 
+import { tonterias } from '../../lib/bots.js';
 import { repartirCuadricula, letrasDeLinea, LINEAS, MODOS } from './letras.js';
 import { hayDiccionario, existePalabra } from '../../lib/diccionario.js';
 import { normalizar, contieneLetras, letrasEnOrden } from '../../lib/texto.js';
@@ -473,6 +474,33 @@ const tr3s = {
     }
 
     return { ...base, resultados: estado.resultados };
+  },
+
+  // Escribe seis palabras cualesquiera. Casi ninguna encajara con las letras
+  // de la cuadricula, asi que caeran solas sin llegar a votacion. Y cuando
+  // vota, da por buena cualquier palabra: no esta para discutir.
+  bot(estado, jugadorId) {
+    if (estado.pausado) return null;
+
+    if (estado.fase === 'escribiendo') {
+      if (estado.respuestas?.[jugadorId]?.terminado) return null;
+      return [
+        ...tonterias(6).map((texto, lineaId) => ({ tipo: 'palabra', lineaId, texto })),
+        { tipo: 'terminado' },
+      ];
+    }
+
+    if (estado.fase === 'votacion') {
+      if (estado.votos?.[jugadorId]) return null;
+      const votos = {};
+      for (const dudosa of estado.dudosas ?? []) {
+        if (!dudosa.autores.includes(jugadorId)) votos[dudosa.clave] = true;
+      }
+      if (!Object.keys(votos).length) return null;
+      return { tipo: 'votos', votos };
+    }
+
+    return null;
   },
 
   puntuaciones(estado) {

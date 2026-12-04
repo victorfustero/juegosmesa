@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { clave } from '../../lib/texto.js';
+import { unaTonteria } from '../../lib/bots.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const DURACIONES = [20, 30, 45, 60, 90];
@@ -336,6 +337,14 @@ const mentevacuna = {
     }
 
     return { ...base, resultados: estado.resultados };
+  },
+
+  // Contesta lo primero que se le ocurre, que no es mucho. Como la gracia
+  // del juego es coincidir con la mayoria, el bot suele llevarse la vaca.
+  bot(estado, jugadorId) {
+    if (estado.pausado || estado.fase !== 'respondiendo') return null;
+    if (estado.respuestas?.[jugadorId]?.enviada) return null;
+    return [{ tipo: 'respuesta', texto: unaTonteria() }, { tipo: 'enviar' }];
   },
 
   puntuaciones(estado) {
